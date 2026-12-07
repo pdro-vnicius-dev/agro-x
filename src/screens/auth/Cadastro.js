@@ -40,7 +40,15 @@ export default function Cadastro() {
       await cadastrar(valores);
     } catch (e) {
       setEnviando(false);
-      Alert.alert('Não foi possível criar a conta', mensagemErro(e));
+      if (e?.contaCriada) {
+        // A conta existe e já entrou; só o perfil não foi gravado (o AuthContext tenta de novo).
+        Alert.alert(
+          'Conta criada',
+          `Mas seus dados ainda não foram salvos: ${mensagemErro(e)} O app tenta de novo sozinho; depois confira em Perfil.`,
+        );
+      } else {
+        Alert.alert('Não foi possível criar a conta', mensagemErro(e));
+      }
     }
   }
 
