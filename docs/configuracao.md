@@ -117,7 +117,7 @@ O EAS Build compila o app na nuvem da Expo. Use sempre `npx eas-cli@latest` (nã
    .\gradlew.bat assembleRelease
    ```
 
-3. O APK fica em `androidppuild\outputspkeleasepp-release.apk`. Copie para o celular e instale.
+3. O APK fica em `android\app\build\outputs\apk\release\app-release.apk`. Copie para o celular e instale.
 
 Importante: use **release**, não debug. O APK debug não leva o JavaScript embutido e, no celular, mostra a tela vermelha "Unable to load script". O release gerado pelo prebuild é assinado com a chave de debug, então instala normalmente.
 
