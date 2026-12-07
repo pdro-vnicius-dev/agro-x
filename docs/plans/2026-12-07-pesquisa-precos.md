@@ -32,7 +32,7 @@
 
 ---
 
-### Tarefa 1: Catálogo, contas da pesquisa e regras
+### Task 1: Catálogo, contas da pesquisa e regras
 
 **Files:**
 - Modify: `src/constantes.js` (acrescentar `PESQUISAS_PRECO`)
@@ -97,7 +97,7 @@
 - [ ] **Passo 5: Regras.** Em `firestore.rules`, acrescentar a função `precoValido()` e o bloco `match /precos/{id}` exatamente como na spec §9, no estilo do bloco `anuncios`.
 - [ ] **Passo 6: Commit.** `git add src/constantes.js src/utils/precos.js __tests__/utils/precos.test.js firestore.rules`; mensagem "Adiciona catálogo, contas e regras da pesquisa de preços".
 
-### Tarefa 2: Data digitada no navegador
+### Task 2: Data digitada no navegador
 
 **Files:**
 - Modify: `src/utils/datas.js` (acrescentar `lerDataDigitada`)
@@ -122,7 +122,7 @@
 - [ ] **Passo 5:** `npm test` e `npx eslint .` limpos.
 - [ ] **Passo 6: Commit.** Mensagem "Permite digitar a data no navegador".
 
-### Tarefa 3: Preços dentro da Feira e DetalhePreco
+### Task 3: Preços dentro da Feira e DetalhePreco
 
 **Files:**
 - Modify: `src/screens/feira/Feira.js`
@@ -171,7 +171,7 @@
   - abrir um detalhe.
 - [ ] **Passo 5: Commit.** Mensagem "Adiciona a pesquisa de preços na Feira".
 
-### Tarefa 4: FormPreco (registrar, editar, excluir)
+### Task 4: FormPreco (registrar, editar, excluir)
 
 **Files:**
 - Create: `src/screens/feira/FormPreco.js`
@@ -206,7 +206,7 @@
   - ver a lista e o detalhe atualizarem.
 - [ ] **Passo 5: Commit.** Mensagem "Adiciona o formulário de preço da pesquisa".
 
-### Tarefa 5: Fechamento (feito pelo controlador com o Pedro)
+### Task 5: Fechamento (feito pelo controlador com o Pedro)
 
 Não é tarefa de subagente. Tudo que muda o projeto Firebase espera o OK do Pedro.
 
