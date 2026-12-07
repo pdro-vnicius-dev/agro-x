@@ -64,7 +64,10 @@ export const CATEGORIAS_LANCAMENTO = {
 
 // Pesquisa de preços da turma (PDF "Temática do Aplicativo"): catálogo fixo, na ordem do PDF.
 // A unidade é fixa por item, para a média e a variação compararem coisas iguais.
-const itensPreco = (unidade, lista) => lista.map(([valor, rotulo]) => ({ valor, rotulo, unidade }));
+// Uma entrada é [valor, rótulo] ou [valor, rótulo, palavras]; `palavras` são as frases que
+// identificam o item no título de um anúncio (sem elas vale o rótulo).
+const itensPreco = (unidade, lista) =>
+  lista.map(([valor, rotulo, palavras]) => ({ valor, rotulo, unidade, ...(palavras ? { palavras } : {}) }));
 
 export const PESQUISAS_PRECO = [
   {
@@ -74,9 +77,9 @@ export const PESQUISAS_PRECO = [
     local: 'Feira do gado',
     periodo: 'semanal',
     itens: itensPreco('cabeça', [
-      ['gabiru', 'Gabiru'],
-      ['vaca-de-leite', 'Vaca de leite'],
-      ['gado-nelore', 'Gado nelore'],
+      ['gabiru', 'Gabiru', ['gabiru']],
+      ['vaca-de-leite', 'Vaca de leite', ['vaca de leite', 'vaca leiteira']],
+      ['gado-nelore', 'Gado nelore', ['nelore']],
     ]),
   },
   {
@@ -87,29 +90,43 @@ export const PESQUISAS_PRECO = [
     periodo: 'mensal',
     itens: [
       ...itensPreco('kg', [
-        ['cebola-branca', 'Cebola branca'],
-        ['cebola-roxa', 'Cebola roxa'],
-        ['batata-doce', 'Batata doce'],
+        ['cebola-branca', 'Cebola branca', ['cebola branca', 'cebola']],
+        ['cebola-roxa', 'Cebola roxa', ['cebola roxa']],
+        ['batata-doce', 'Batata doce', ['batata doce', 'batata']],
         ['jerimum', 'Jerimum'],
-        ['maracuja', 'Maracujá'],
       ]),
       ...itensPreco('pé', [['alface', 'Alface']]),
       ...itensPreco('kg', [
         ['pimentao', 'Pimentão'],
-        ['pimentinha', 'Pimentinha'],
-        ['limao-comum', 'Limão comum'],
-        ['goiaba', 'Goiaba'],
-        ['laranja', 'Laranja'],
-        ['macaxeira', 'Macaxeira'],
+        ['pimentinha', 'Pimentinha', ['pimentinha', 'pimenta']],
+        ['macaxeira', 'Macaxeira', ['macaxeira', 'mandioca', 'aipim']],
       ]),
-      ...itensPreco('molho', [['coentro', 'Coentro']]),
-      ...itensPreco('dúzia', [['banana', 'Banana']]),
+      ...itensPreco('molho', [['coentro', 'Coentro', ['coentro', 'cheiro verde']]]),
       ...itensPreco('kg', [
         ['tomate', 'Tomate'],
-        ['tomate-cereja', 'Tomate cereja'],
+        ['tomate-cereja', 'Tomate cereja', ['tomate cereja']],
         ['abobora', 'Abóbora'],
       ]),
     ],
+  },
+  {
+    valor: 'frutas',
+    rotulo: 'Frutas',
+    titulo: 'Frutas',
+    local: 'Verdurões e feira pública',
+    periodo: 'mensal',
+    itens: itensPreco('kg', [
+      ['maracuja', 'Maracujá'],
+      ['goiaba', 'Goiaba'],
+      ['laranja', 'Laranja'],
+      ['limao-comum', 'Limão comum', ['limao']],
+      ['banana', 'Banana'],
+      ['manga', 'Manga'],
+      ['acerola', 'Acerola'],
+      ['umbu', 'Umbu'],
+      ['caju', 'Caju'],
+      ['melancia', 'Melancia'],
+    ]),
   },
   {
     valor: 'graos',
@@ -119,8 +136,8 @@ export const PESQUISAS_PRECO = [
     periodo: 'semanal',
     itens: itensPreco('kg', [
       ['arroz', 'Arroz'],
-      ['feijao-de-corda', 'Feijão de corda'],
-      ['feijao-preto', 'Feijão preto'],
+      ['feijao-de-corda', 'Feijão de corda', ['feijao de corda', 'feijao verde', 'macassar']],
+      ['feijao-preto', 'Feijão preto', ['feijao preto']],
       ['fava', 'Fava'],
       ['milho', 'Milho'],
       ['gergelim', 'Gergelim'],
@@ -135,8 +152,8 @@ export const PESQUISAS_PRECO = [
     itens: [
       ...itensPreco('litro', [['leite', 'Leite']]),
       ...itensPreco('kg', [
-        ['queijo-coalho', 'Queijo coalho'],
-        ['queijo-mussarela', 'Queijo mussarela'],
+        ['queijo-coalho', 'Queijo coalho', ['queijo coalho', 'queijo de coalho', 'coalho']],
+        ['queijo-mussarela', 'Queijo mussarela', ['mussarela', 'mucarela']],
       ]),
       ...itensPreco('unidade', [
         ['requeijao', 'Requeijão'],
@@ -145,5 +162,19 @@ export const PESQUISAS_PRECO = [
         ['creme-de-leite', 'Creme de leite'],
       ]),
     ],
+  },
+  {
+    valor: 'outros',
+    rotulo: 'Outros',
+    titulo: 'Outros produtos da roça',
+    local: null,
+    periodo: 'mensal',
+    itens: itensPreco('kg', [
+      ['mel', 'Mel'],
+      ['rapadura', 'Rapadura'],
+      ['farinha-de-mandioca', 'Farinha de mandioca', ['farinha de mandioca', 'farinha']],
+      ['goma', 'Goma de mandioca', ['goma', 'tapioca']],
+      ['castanha-de-caju', 'Castanha de caju', ['castanha de caju', 'castanha']],
+    ]),
   },
 ];
