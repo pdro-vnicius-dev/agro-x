@@ -40,7 +40,7 @@ export default function DetalhePreco({ navigation, route }) {
   const item = itemDe(valorPesquisa, valorItem);
   const { itens, carregando, erro } = useColecao('precos', {
     publica: true,
-    filtros: [['pesquisa', '==', valorPesquisa]],
+    filtros: [['pesquisa', '==', valorPesquisa ?? null]],
     ativo: Boolean(item),
   });
 
