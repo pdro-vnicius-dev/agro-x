@@ -1,0 +1,67 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function logado() { return request.auth != null; }
+    function dono() { return logado() && resource.data.uid == request.auth.uid; }
+    function criaComoDono() { return logado() && request.resource.data.uid == request.auth.uid; }
+    function mantemDono() { return dono() && request.resource.data.uid == resource.data.uid; }
+    function novo() { return request.resource.data; }
+
+    // get/delete aceitam documento inexistente (resource == null): um listener de documento
+    // unico nao pode levar permission-denied quando o animal foi criado offline e o servidor
+    // ainda nao o tem, e um batch que apaga fotosAnimais/{id} nao pode falhar se a foto nao
+    // existe. dono() le resource.data.uid, que da erro (negado) com resource nulo.
+    // list continua exigindo dono() (as consultas sempre filtram por uid).
+    match /usuarios/{uid} {
+      allow read, create, update: if logado() && request.auth.uid == uid;
+    }
+    match /animais/{id} {
+      allow get, delete: if resource == null || dono();
+      allow list: if dono();
+      allow create: if criaComoDono() && novo().brinco is string && novo().status in ['ativo','vendido','morto'];
+      allow update: if mantemDono() && novo().status in ['ativo','vendido','morto'];
+    }
+    match /fotosAnimais/{id} {
+      allow get, delete: if resource == null || dono();
+      allow list: if dono();
+      allow create: if criaComoDono() && novo().base64 is string && novo().base64.size() < 900000;
+      allow update: if mantemDono();
+    }
+    match /manejos/{id} {
+      allow get, delete: if resource == null || dono();
+      allow list: if dono();
+      allow create: if criaComoDono() && novo().tipo in ['vacina','vermifugo','medicamento'];
+      allow update: if mantemDono() && novo().tipo in ['vacina','vermifugo','medicamento'];
+    }
+    match /pesagens/{id} {
+      allow get, delete: if resource == null || dono();
+      allow list: if dono();
+      allow create: if criaComoDono() && novo().pesoKg is number && novo().pesoKg > 0;
+      allow update: if mantemDono() && novo().pesoKg is number && novo().pesoKg > 0;
+    }
+    match /plantios/{id} {
+      allow get, delete: if resource == null || dono();
+      allow list: if dono();
+      allow create: if criaComoDono() && novo().status in ['planejado','plantado','colhido'];
+      allow update: if mantemDono() && novo().status in ['planejado','plantado','colhido'];
+    }
+    match /atividades/{id} {
+      allow get, delete: if resource == null || dono();
+      allow list: if dono();
+      allow create: if criaComoDono();
+      allow update: if mantemDono();
+    }
+    match /lancamentos/{id} {
+      allow get, delete: if resource == null || dono();
+      allow list: if dono();
+      allow create: if criaComoDono() && novo().valorCentavos is int && novo().valorCentavos > 0 && novo().tipo in ['entrada','saida'];
+      allow update: if mantemDono() && novo().valorCentavos is int && novo().valorCentavos > 0 && novo().tipo in ['entrada','saida'];
+    }
+    match /anuncios/{id} {
+      allow read: if logado();
+      allow create: if criaComoDono() && novo().precoCentavos is int && novo().precoCentavos >= 0;
+      allow update: if mantemDono() && novo().precoCentavos is int && novo().precoCentavos >= 0;
+      allow delete: if resource == null || dono();
+    }
+  }
+}
