@@ -15,6 +15,9 @@ describe('palavrasDoTexto', () => {
     expect(palavrasDoTexto('mel')).toEqual(['mel']);
     expect(palavrasDoTexto('')).toEqual([]);
   });
+  test('plural em -ões vira -ão', () => {
+    expect(palavrasDoTexto('Limões e pimentões')).toEqual(['limao', 'e', 'pimentao']);
+  });
 });
 
 describe('encontrarProduto', () => {
@@ -32,6 +35,10 @@ describe('encontrarProduto', () => {
   test('o rótulo do catálogo conta como frase além das palavras', () => {
     expect(encontrarProduto('Goma de mandioca')).toEqual(achou('outros', 'goma'));
     expect(encontrarProduto('Goma de mandioca', 'outros')).toEqual(achou('outros', 'goma'));
+  });
+  test('plurais em -ões acham o produto', () => {
+    expect(encontrarProduto('Limões', 'frutas')).toEqual(achou('frutas', 'limao-comum'));
+    expect(encontrarProduto('Pimentões verdes', 'hortalicas')).toEqual(achou('hortalicas', 'pimentao'));
   });
   test('cai para todas as pesquisas quando nada casa na categoria', () => {
     expect(encontrarProduto('Queijo de coalho', 'outros')).toEqual(achou('laticinios', 'queijo-coalho'));

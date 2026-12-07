@@ -2,14 +2,17 @@ import { PESQUISAS_PRECO } from '../constantes';
 import { formatarMoeda } from './moeda';
 import { normalizarTexto } from './texto';
 
-// Texto -> palavras: sem acento, só letras e números; palavra com mais de 3 letras perde o "s"
-// final ("mangas" -> "manga"). Vale igual para o título do anúncio e para as frases do catálogo.
+// Texto -> palavras: sem acento, só letras e números; plural em "-ões" vira "-ão" ("limoes" -> "limao")
+// e palavra com mais de 3 letras perde o "s" final ("mangas" -> "manga"). Vale igual para o título do anúncio e para as frases do catálogo.
 export function palavrasDoTexto(texto) {
   return normalizarTexto(texto)
     .replace(/[^a-z0-9]/g, ' ')
     .split(' ')
     .filter(Boolean)
-    .map((p) => (p.length > 3 && p.endsWith('s') ? p.slice(0, -1) : p));
+    .map((p) => {
+      if (p.length > 3 && p.endsWith('oes')) return `${p.slice(0, -3)}ao`;
+      return p.length > 3 && p.endsWith('s') ? p.slice(0, -1) : p;
+    });
 }
 
 // A frase casa quando suas palavras aparecem seguidas no texto.
