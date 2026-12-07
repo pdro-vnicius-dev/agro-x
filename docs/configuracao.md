@@ -106,13 +106,24 @@ O EAS Build compila o app na nuvem da Expo. Use sempre `npx eas-cli@latest` (nã
 3. Acompanhe a fila no terminal ou em https://expo.dev, no projeto, aba **Builds**. No plano grátis a fila pode demorar.
 4. Ao terminar, o terminal mostra o link do `.apk`; ele também aparece na página do build no expo.dev (botão **Install** / **Download**). Abra o link no celular Android, baixe e instale (permita "instalar apps desconhecidos" quando o Android pedir).
 
-**Plano B** (se a fila passar de ~2 h): compilar localmente.
+**Plano B** (se a fila passar de ~2 h): compilar localmente. Precisa do Android Studio instalado (SDK e JDK).
 
-```powershell
-npx expo prebuild -p android
-```
+1. Confira que o `.env` está preenchido (passo 1.5): o prebuild e o build local leem o `.env` da pasta do projeto.
+2. Gere a pasta nativa e compile a variante **release**:
 
-Depois abra a pasta `android` no Android Studio e use **Build, Build Bundle(s) / APK(s), Build APK(s)**. Nesse caminho o `.env` local é usado normalmente. Não faça commit da pasta `android` gerada, a menos que combine antes.
+   ```powershell
+   npx expo prebuild -p android
+   cd android
+   .\gradlew.bat assembleRelease
+   ```
+
+3. O APK fica em `androidppuild\outputspkeleasepp-release.apk`. Copie para o celular e instale.
+
+Importante: use **release**, não debug. O APK debug não leva o JavaScript embutido e, no celular, mostra a tela vermelha "Unable to load script". O release gerado pelo prebuild é assinado com a chave de debug, então instala normalmente.
+
+Alternativa pelo Android Studio: abra a pasta `android`, vá em **Build, Select Build Variant**, escolha `release` no módulo `app` e depois **Build, Build Bundle(s) / APK(s), Build APK(s)** (os nomes dos menus podem mudar entre versões; o comando do Gradle acima evita isso).
+
+A pasta `android` é gerada (o projeto usa geração nativa contínua) e já está no `.gitignore`, então não vai para o Git. Pode apagá-la depois de copiar o APK.
 
 ## 6. Testar no celular real
 
