@@ -9,6 +9,7 @@ import DetalheAnuncio from '../screens/feira/DetalheAnuncio';
 import DetalhePreco from '../screens/feira/DetalhePreco';
 import ListaFeira from '../screens/feira/Feira';
 import FormAnuncio from '../screens/feira/FormAnuncio';
+import FormPreco from '../screens/feira/FormPreco';
 import FormLancamento from '../screens/financeiro/FormLancamento';
 import ResumoFinanceiro from '../screens/financeiro/ResumoFinanceiro';
 import Painel from '../screens/inicio/Painel';
@@ -135,6 +136,11 @@ function FeiraStack() {
         options={({ route }) => ({
           title: itemDe(route.params?.pesquisa, route.params?.item)?.rotulo ?? 'Preço',
         })}
+      />
+      <Feira.Screen
+        name="FormPreco"
+        component={FormPreco}
+        options={({ route }) => ({ title: route.params?.id ? 'Editar preço' : 'Registrar preço' })}
       />
       <Feira.Screen
         name="FormAnuncio"
