@@ -17,6 +17,7 @@ import Logo from '../components/Logo';
 import Seletor from '../components/Seletor';
 import Tela from '../components/Tela';
 import Vazio from '../components/Vazio';
+import { mensagemAusente, variavelAusente } from '../config/ambiente';
 import { ESPECIES } from '../constantes';
 import { cores, espaco, fonte, tamanho, tipografia } from '../theme';
 
@@ -24,16 +25,19 @@ import { cores, espaco, fonte, tamanho, tipografia } from '../theme';
 // A Task 5 troca o App.js pela navegação.
 
 function verificarFirebase() {
-  try {
-    // require (e não import) para capturar o erro de configuração e o catálogo continuar aparecendo.
-    const { auth } = require('../config/firebase');
-    const projectId = auth.app.options.projectId;
-    console.log('Firebase projectId:', projectId);
-    return { projectId, erro: null };
-  } catch (e) {
-    console.log(e.message);
-    return { projectId: null, erro: e.message };
+  // Confere o .env ANTES de carregar o Firebase: no Metro, um módulo que lança ao carregar é
+  // reportado como erro fatal (guardedLoadModule) e o try/catch de quem chamou nunca o vê.
+  const ausente = variavelAusente();
+  if (ausente) {
+    const erro = mensagemAusente(ausente);
+    console.log(erro);
+    return { projectId: null, erro };
   }
+  // require (e não import): com a configuração incompleta o módulo nem chega a ser carregado.
+  const { auth } = require('../config/firebase');
+  const projectId = auth.app.options.projectId;
+  console.log('Firebase projectId:', projectId);
+  return { projectId, erro: null };
 }
 
 const PESAGENS = [
@@ -68,7 +72,7 @@ export default function CatalogoComponentes() {
 
   return (
     <Tela comDock={false}>
-      <Logo altura={140} />
+      <Logo variante="recorte" altura={56} />
       {firebase.erro ? (
         <Text style={styles.erroFirebase}>{firebase.erro}</Text>
       ) : (
@@ -163,6 +167,10 @@ export default function CatalogoComponentes() {
           <Carregando />
         </View>
       </Secao>
+
+      <Secao eyebrow="Marca" titulo="Logo completa">
+        <Logo altura={110} />
+      </Secao>
     </Tela>
   );
 }
@@ -173,6 +181,7 @@ const styles = StyleSheet.create({
   },
   erroFirebase: {
     textAlign: 'center',
+    marginTop: espaco.sm,
     marginBottom: espaco.md,
     fontFamily: fonte.medio,
     fontSize: tamanho.eyebrow,
@@ -180,6 +189,7 @@ const styles = StyleSheet.create({
   },
   okFirebase: {
     textAlign: 'center',
+    marginTop: espaco.sm,
     marginBottom: espaco.md,
     fontFamily: fonte.regular,
     fontSize: tamanho.eyebrow,
