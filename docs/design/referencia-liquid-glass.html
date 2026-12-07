@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IFSertãoPE • Portal Acadêmico — Liquid Glass</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonte Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                    },
+                    colors: {
+                        ifgreen: '#2F9E41',
+                        ifgreenLight: '#34B54A',
+                        ifred: '#CD191E',
+                        sand: {
+                            50: '#FAF8F4',
+                            100: '#F6F2EA',
+                            200: '#EFE9DE',
+                            300: '#E5DDD0',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* ==========================================================================
+           TOKENS LIQUID GLASS — BASE BEGE-AREIA CLARO & BRANCO PURO
+           ========================================================================== */
+        :root {
+            --bg-canvas: linear-gradient(145deg, #FFFFFF 0%, #F6F2EA 52%, #EFE9DE 100%);
+            --bg-solid: #F6F2EA;
+            --text-primary: #1C1B18;
+            --text-secondary: #6E6A61;
+            --text-tertiary: #9B968B;
+
+            /* Superfície Liquid Glass Branco Leitoso */
+            --glass-opacity: 0.72;
+            --glass-blur: 28px;
+            --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.58) 100%);
+            --glass-bg-elevated: rgba(255, 255, 255, 0.88);
+            --glass-border-top: rgba(255, 255, 255, 0.96);
+            --glass-border-left: rgba(255, 255, 255, 0.88);
+            --glass-border-bottom: rgba(218, 210, 196, 0.48);
+            --glass-shadow: 
+                0 20px 44px -12px rgba(60, 50, 35, 0.06),
+                0 4px 14px -2px rgba(60, 50, 35, 0.03),
+                inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.98),
+                inset 1.5px 0 1px 0 rgba(255, 255, 255, 0.75);
+
+            /* Brilho especular branco/dourado sutil */
+            --specular-glow: rgba(255, 252, 245, 0.85);
+
+            /* Orbes ambientais quentes e desaturados */
+            --orb-1: rgba(234, 224, 208, 0.75);
+            --orb-2: rgba(249, 246, 240, 0.90);
+            --orb-3: rgba(228, 239, 230, 0.42);
+            --orb-4: rgba(245, 228, 228, 0.36);
+
+            /* Controles & Trilhas */
+            --pill-surface: rgba(255, 255, 255, 0.65);
+            --pill-hover: rgba(255, 255, 255, 0.92);
+            --track-bg: #E8E2D5;
+            --ring-track: #E8E2D5;
+            --divider: rgba(60, 50, 35, 0.07);
+        }
+
+        /* ==========================================================================
+           MODO ALTERNATIVO — ARDÓSIA QUENTE (#161513)
+           ========================================================================== */
+        html.dark {
+            --bg-canvas: linear-gradient(145deg, #1A1916 0%, #161513 55%, #11100E 100%);
+            --bg-solid: #161513;
+            --text-primary: #F5F2EB;
+            --text-secondary: #A6A095;
+            --text-tertiary: #736E65;
+
+            --glass-bg: linear-gradient(145deg, rgba(38, 36, 32, 0.76) 0%, rgba(28, 26, 23, 0.56) 100%);
+            --glass-bg-elevated: rgba(46, 44, 39, 0.85);
+            --glass-border-top: rgba(255, 250, 240, 0.16);
+            --glass-border-left: rgba(255, 250, 240, 0.10);
+            --glass-border-bottom: rgba(255, 250, 240, 0.04);
+            --glass-shadow: 
+                0 24px 48px -12px rgba(0, 0, 0, 0.55),
+                0 6px 18px -4px rgba(0, 0, 0, 0.35),
+                inset 0 1px 0.5px 0 rgba(255, 250, 240, 0.18),
+                inset 1px 0 0.5px 0 rgba(255, 250, 240, 0.08);
+
+            --specular-glow: rgba(255, 248, 235, 0.07);
+
+            --orb-1: rgba(68, 60, 48, 0.35);
+            --orb-2: rgba(44, 41, 36, 0.45);
+            --orb-3: rgba(47, 158, 65, 0.10);
+            --orb-4: rgba(205, 25, 30, 0.08);
+
+            --pill-surface: rgba(255, 250, 240, 0.05);
+            --pill-hover: rgba(255, 250, 240, 0.10);
+            --track-bg: rgba(255, 250, 240, 0.10);
+            --ring-track: rgba(255, 250, 240, 0.10);
+            --divider: rgba(255, 250, 240, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg-canvas);
+            background-color: var(--bg-solid);
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            letter-spacing: -0.015em;
+            transition: background 0.5s ease, color 0.4s ease;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* ==========================================================================
+           AMBIENT BLOBS — CALOR EDITORIAL & REFRAÇÃO SUTIL
+           ========================================================================== */
+        .ambient-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 9999px;
+            filter: blur(85px);
+            will-change: transform;
+            transition: background 0.8s ease, opacity 0.4s ease;
+        }
+
+        .orb-1 {
+            width: 55vw;
+            height: 55vw;
+            max-width: 720px;
+            max-height: 720px;
+            top: -15%;
+            left: -10%;
+            background: radial-gradient(circle, var(--orb-1) 0%, transparent 70%);
+            animation: drift1 26s ease-in-out infinite alternate;
+        }
+
+        .orb-2 {
+            width: 50vw;
+            height: 50vw;
+            max-width: 660px;
+            max-height: 660px;
+            bottom: -12%;
+            right: -8%;
+            background: radial-gradient(circle, var(--orb-2) 0%, transparent 72%);
+            animation: drift2 30s ease-in-out infinite alternate;
+        }
+
+        .orb-3 {
+            width: 34vw;
+            height: 34vw;
+            max-width: 440px;
+            max-height: 440px;
+            top: 22%;
+            right: 18%;
+            background: radial-gradient(circle, var(--orb-3) 0%, transparent 72%);
+            animation: drift3 24s ease-in-out infinite alternate;
+        }
+
+        .orb-4 {
+            width: 28vw;
+            height: 28vw;
+            max-width: 380px;
+            max-height: 380px;
+            bottom: 18%;
+            left: 14%;
+            background: radial-gradient(circle, var(--orb-4) 0%, transparent 72%);
+            animation: drift1 28s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes drift1 {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(6vw, 5vh) scale(1.08); }
+        }
+        @keyframes drift2 {
+            0% { transform: translate(0, 0) scale(1.04); }
+            100% { transform: translate(-7vw, -6vh) scale(0.96); }
+        }
+        @keyframes drift3 {
+            0% { transform: translate(0, 0) scale(0.96); }
+            100% { transform: translate(-5vw, 7vh) scale(1.06); }
+        }
+
+        /* ==========================================================================
+           SUPERFÍCIES LIQUID GLASS (VIDRO BRANCO LEITOSO & BORDAS ESPECULARES)
+           ========================================================================== */
+        .liquid-card {
+            position: relative;
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--glass-blur)) saturate(165%);
+            -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(165%);
+            border-radius: 28px;
+            border-top: 1px solid var(--glass-border-top);
+            border-left: 1px solid var(--glass-border-left);
+            border-right: 1px solid var(--glass-border-bottom);
+            border-bottom: 1px solid var(--glass-border-bottom);
+            box-shadow: var(--glass-shadow);
+            overflow: hidden;
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+        }
+
+        .liquid-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .liquid-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            background: radial-gradient(
+                480px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+                var(--specular-glow),
+                transparent 45%
+            );
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            z-index: 1;
+        }
+
+        .liquid-card:hover::before {
+            opacity: 1;
+        }
+
+        .liquid-pill {
+            position: relative;
+            background: var(--glass-bg);
+            backdrop-filter: blur(32px) saturate(175%);
+            -webkit-backdrop-filter: blur(32px) saturate(175%);
+            border-radius: 999px;
+            border-top: 1px solid var(--glass-border-top);
+            border-left: 1px solid var(--glass-border-left);
+            border-right: 1px solid var(--glass-border-bottom);
+            border-bottom: 1px solid var(--glass-border-bottom);
+            box-shadow: var(--glass-shadow);
+            transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .glass-button {
+            background: var(--pill-surface);
+            border-top: 1px solid var(--glass-border-top);
+            border-left: 1px solid var(--glass-border-left);
+            border-right: 1px solid var(--glass-border-bottom);
+            border-bottom: 1px solid var(--glass-border-bottom);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .glass-button:hover {
+            background: var(--pill-hover);
+            transform: translateY(-1px);
+        }
+
+        .glass-button:active {
+            transform: scale(0.97);
+        }
+
+        /* ==========================================================================
+           SLIDERS ÓPTICOS (PREENCHIMENTO VERDE INSTITUCIONAL #2F9E41)
+           ========================================================================== */
+        .liquid-slider-container {
+            position: relative;
+            height: 40px;
+            border-radius: 999px;
+            background: var(--track-bg);
+            border: 1px solid var(--glass-border-bottom);
+            box-shadow: inset 0 1.5px 4px rgba(60, 50, 35, 0.06);
+            overflow: hidden;
+            cursor: pointer;
+            user-select: none;
+            touch-action: none;
+        }
+
+        .liquid-slider-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, #2F9E41 0%, #34B54A 100%);
+            border-radius: 999px;
+            box-shadow: 0 2px 10px rgba(47, 158, 65, 0.25);
+            transition: width 0.06s linear;
+            pointer-events: none;
+        }
+
+        /* ==========================================================================
+           SWITCHES / TOGGLES RÁPIDOS
+           ========================================================================== */
+        .if-switch {
+            width: 44px;
+            height: 25px;
+            border-radius: 999px;
+            background: var(--track-bg);
+            border: 1px solid var(--glass-border-bottom);
+            position: relative;
+            transition: background 0.3s ease, border-color 0.3s ease;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .if-switch.active {
+            background: #2F9E41;
+            border-color: #2F9E41;
+        }
+
+        .if-switch-thumb {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 19px;
+            height: 19px;
+            border-radius: 999px;
+            background: #FFFFFF;
+            box-shadow: 0 2px 5px rgba(28, 27, 24, 0.18);
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .if-switch.active .if-switch-thumb {
+            transform: translateX(19px);
+        }
+
+        /* ==========================================================================
+           DOCK FLUTUANTE VISIONOS & TOOLTIPS
+           ========================================================================== */
+        .dock-item {
+            position: relative;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease;
+        }
+
+        .dock-item:hover {
+            transform: translateY(-3px) scale(1.06);
+        }
+
+        .dock-item:active {
+            transform: scale(0.95);
+        }
+
+        .dock-tooltip {
+            position: absolute;
+            bottom: calc(100% + 10px);
+            left: 50%;
+            transform: translateX(-50%) translateY(4px);
+            padding: 5px 10px;
+            border-radius: 10px;
+            background: var(--glass-bg-elevated);
+            border: 1px solid var(--glass-border-top);
+            box-shadow: 0 8px 20px rgba(60, 50, 35, 0.10);
+            backdrop-filter: blur(16px);
+            font-size: 11px;
+            font-weight: 500;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .dock-item:hover .dock-tooltip {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Utilitários Semânticos */
+        .text-sec { color: var(--text-secondary); }
+        .text-ter { color: var(--text-tertiary); }
+        .border-subtle { border-color: var(--divider); }
+
+        .view-fade {
+            animation: fadeInScale 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: translateY(6px) scale(0.992); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+    </style>
+</head>
+<body class="selection:bg-[#2F9E41]/15">
+
+    <!-- Orbes Ambientais Sutis em Bege Dourado & Marfim -->
+    <div class="ambient-canvas" aria-hidden="true">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="orb orb-4"></div>
+    </div>
+
+    <!-- Container Principal -->
+    <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-8 pt-6 pb-32 min-h-screen flex flex-col justify-between">
+
+        <!-- ======================================================================
+             1. DYNAMIC PILL HEADER — LOGO OFICIAL IF, SELETOR DE CAMPUS & TEMA
+             ====================================================================== -->
+        <header class="flex justify-center mb-8">
+            <div class="liquid-pill w-full max-w-4xl px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+                
+                <!-- Marca Oficial IFSertãoPE (9 Quadrados Verdes + Círculo Vermelho) -->
+                <div class="flex items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-2xl bg-white dark:bg-[#23211D] shadow-sm border border-[#E5DDD0] dark:border-white/10 flex items-center justify-center shrink-0">
+                        <!-- Logotipo Vetorial Oficial do Instituto Federal -->
+                        <svg width="22" height="26" viewBox="0 0 26 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logotipo Instituto Federal">
+                            <!-- Ponto Focal Vermelho (#CD191E) no canto superior esquerdo -->
+                            <circle cx="4" cy="4" r="3.6" fill="#CD191E"/>
+                            <!-- 9 Blocos Verdes (#2F9E41) -->
+                            <rect x="9.5" y="0.5" width="7" height="7" rx="1.4" fill="#2F9E41"/>
+                            <rect x="18.5" y="0.5" width="7" height="7" rx="1.4" fill="#2F9E41"/>
+                            <rect x="0.5" y="9" width="7" height="7" rx="1.4" fill="#2F9E41"/>
+                            <rect x="9.5" y="9" width="7" height="7" rx="1.4" fill="#2F9E41"/>
+                            <rect x="0.5" y="17.5" width="7" height="7" rx="1.4" fill="#2F9E41"/>
+                            <rect x="9.5" y="17.5" width="7" height="7" rx="1.4" fill="#2F9E41"/>
+                            <rect x="18.5" y="17.5" width="7" height="7" rx="1.4" fill="#2F9E41"/>
+                            <rect x="0.5" y="25.5" width="7" height="6" rx="1.4" fill="#2F9E41"/>
+                            <rect x="9.5" y="25.5" width="7" height="6" rx="1.4" fill="#2F9E41"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-sm sm:text-[15px] font-semibold tracking-tight leading-none">
+                                IFSertãoPE <span class="font-normal text-sec">• Portal Acadêmico</span>
+                            </h1>
+                        </div>
+                        <p id="header-subtitle" class="text-[11px] text-sec mt-1 leading-none">
+                            Semestre 2026.2 · Segunda, 7 de Dezembro
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Controles Direitos: Seletor de Campus & Alternador de Tema -->
+                <div class="flex items-center gap-2 sm:gap-2.5 ml-auto sm:ml-0">
+                    <!-- Seletor de Campus -->
+                    <div class="relative">
+                        <label for="campus-select" class="sr-only">Selecionar Campus</label>
+                        <select 
+                            id="campus-select"
+                            class="glass-button appearance-none pl-3.5 pr-8 py-1.5 rounded-full text-xs font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#2F9E41]/40"
+                        >
+                            <option value="Ouricuri">Campus Ouricuri</option>
+                            <option value="Petrolina">Campus Petrolina</option>
+                            <option value="Salgueiro">Campus Salgueiro</option>
+                            <option value="Floresta">Campus Floresta</option>
+                            <option value="Serra Talhada">Campus Serra Talhada</option>
+                        </select>
+                        <svg class="w-3.5 h-3.5 text-sec pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </div>
+
+                    <!-- Alternador Areia Clara / Ardósia Quente -->
+                    <button 
+                        id="theme-toggle"
+                        type="button"
+                        aria-label="Alternar entre Areia Clara e Ardósia Quente"
+                        class="glass-button px-3.5 py-1.5 rounded-full flex items-center gap-2 text-xs font-medium cursor-pointer"
+                    >
+                        <span id="theme-dot" class="w-2 h-2 rounded-full bg-[#2F9E41]"></span>
+                        <span id="theme-label">Areia Clara</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- ======================================================================
+             2. GRID ASSIMÉTRICO MINIMALISTA (4 MÓDULOS ACADÊMICOS)
+             ====================================================================== -->
+        <main id="workspace-grid" class="grid grid-cols-1 md:grid-cols-12 gap-6 my-auto view-fade">
+
+            <!-- CARD 1: RENDIMENTO & FREQUÊNCIA (7 Colunas) -->
+            <section class="liquid-card md:col-span-7 p-6 sm:p-8 flex flex-col justify-between">
+                <div class="relative z-10 flex items-start justify-between gap-4">
+                    <div>
+                        <span id="card1-eyebrow" class="text-[11px] uppercase tracking-widest text-ter font-semibold">
+                            Desempenho Discente · <span id="campus-badge-text">Ouricuri</span>
+                        </span>
+                        <h2 id="card1-title" class="text-xl sm:text-2xl font-semibold tracking-tight mt-1">
+                            Rendimento & Frequência
+                        </h2>
+                    </div>
+
+                    <!-- Badge de Status com Contraste Pontual -->
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 dark:bg-white/10 border border-[#E5DDD0] dark:border-white/10 text-xs font-medium">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#2F9E41]"></span>
+                        Regular
+                    </span>
+                </div>
+
+                <!-- Anel Circular de IRA (#2F9E41 sobre trilha bege #E8E2D5) + Métricas Limpas -->
+                <div class="relative z-10 flex flex-col sm:flex-row items-center gap-6 sm:gap-8 my-6">
+                    <!-- Medidor Circular SVG -->
+                    <div class="relative w-32 h-32 flex items-center justify-center shrink-0">
+                        <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                            <!-- Trilha Bege Suave -->
+                            <circle 
+                                cx="60" cy="60" r="50" 
+                                fill="none" 
+                                stroke="var(--ring-track)" 
+                                stroke-width="10"
+                            />
+                            <!-- Arco de Progresso Verde Institucional (#2F9E41) -->
+                            <circle 
+                                id="ira-ring"
+                                cx="60" cy="60" r="50" 
+                                fill="none" 
+                                stroke="#2F9E41" 
+                                stroke-width="10" 
+                                stroke-linecap="round"
+                                stroke-dasharray="314.16"
+                                stroke-dashoffset="37.7"
+                                style="transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1);"
+                            />
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                            <span id="ira-value" class="text-2xl font-bold tracking-tight">8,80</span>
+                            <span class="text-[10px] uppercase tracking-wider text-sec font-semibold mt-0.5">IRA Geral</span>
+                        </div>
+                    </div>
+
+                    <!-- 3 Indicadores Secundários em Papel/Vidro -->
+                    <div class="grid grid-cols-3 sm:grid-cols-3 gap-3 w-full">
+                        <div class="p-3.5 rounded-2xl bg-white/60 dark:bg-white/5 border border-subtle">
+                            <p class="text-[11px] text-sec">Frequência</p>
+                            <p id="freq-value" class="text-xl font-semibold tracking-tight mt-1">96%</p>
+                            <p class="text-[10px] text-[#2F9E41] font-medium mt-0.5">Acima da média</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-white/60 dark:bg-white/5 border border-subtle">
+                            <p class="text-[11px] text-sec">Créditos</p>
+                            <p id="credits-value" class="text-xl font-semibold tracking-tight mt-1">148<span class="text-xs text-ter font-normal">/180</span></p>
+                            <p class="text-[10px] text-sec mt-0.5">82% concluído</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-white/60 dark:bg-white/5 border border-subtle">
+                            <p class="text-[11px] text-sec">Pendências</p>
+                            <p id="pending-count-kpi" class="text-xl font-semibold tracking-tight mt-1">02</p>
+                            <p class="text-[10px] text-[#CD191E] font-medium mt-0.5 flex items-center gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-[#CD191E] inline-block"></span>
+                                Atenção
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rodapé Discreto com Evolução Semestral -->
+                <div class="relative z-10 pt-3 border-t border-subtle flex items-center justify-between text-xs text-sec">
+                    <span>Matrícula: <strong class="font-medium text-current">2024104029</strong> · Licenciatura / Técnico Integrado</span>
+                    <span class="font-medium text-[#2F9E41]">+0,35 vs 2026.1</span>
+                </div>
+            </section>
+
+            <!-- CARD 2: CONTROLES ÓPTICOS DO VIDRO & TOGGLES RÁPIDOS (5 Colunas) -->
+            <section class="liquid-card md:col-span-5 p-6 sm:p-8 flex flex-col justify-between">
+                <div class="relative z-10 flex items-center justify-between mb-4">
+                    <div>
+                        <span class="text-[11px] uppercase tracking-widest text-ter font-semibold">
+                            Calibração Visual
+                        </span>
+                        <h2 class="text-lg font-semibold tracking-tight mt-0.5">
+                            Controles Ópticos
+                        </h2>
+                    </div>
+                    <span class="text-[11px] px-2.5 py-1 rounded-full bg-white/70 dark:bg-white/10 border border-subtle text-sec font-medium">
+                        Liquid Glass
+                    </span>
+                </div>
+
+                <!-- Sliders Ópticos Reais (Blur e Opacidade) -->
+                <div class="relative z-10 space-y-4 my-2">
+                    <!-- Slider 1: Refração / Desfoque -->
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <span class="text-sec font-medium">Desfoque Óptico (Blur)</span>
+                            <span id="val-blur" class="font-semibold tabular-nums">28px</span>
+                        </div>
+                        <div class="liquid-slider-container" data-slider="blur">
+                            <div class="liquid-slider-fill" style="width: 65%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Slider 2: Densidade do Vidro Branco -->
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <span class="text-sec font-medium">Densidade do Vidro</span>
+                            <span id="val-opacity" class="font-semibold tabular-nums">72%</span>
+                        </div>
+                        <div class="liquid-slider-container" data-slider="opacity">
+                            <div class="liquid-slider-fill" style="width: 72%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3 Toggles Rápidos Institucionais -->
+                <div class="relative z-10 pt-4 mt-4 border-t border-subtle space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-medium">Integração SUAP</p>
+                            <p class="text-[11px] text-sec">Notas e diários em tempo real</p>
+                        </div>
+                        <button type="button" role="switch" aria-checked="true" class="if-switch active" data-toggle="suap">
+                            <span class="if-switch-thumb"></span>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-medium">Modo Leitura Editorial</p>
+                            <p class="text-[11px] text-sec">Suaviza movimento ambiental</p>
+                        </div>
+                        <button type="button" role="switch" aria-checked="false" class="if-switch" data-toggle="focus">
+                            <span class="if-switch-thumb"></span>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-medium">Sincronia Biblioteca</p>
+                            <p class="text-[11px] text-sec">Alertas de devolução Pergamum</p>
+                        </div>
+                        <button type="button" role="switch" aria-checked="true" class="if-switch active" data-toggle="sync">
+                            <span class="if-switch-thumb"></span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CARD 3: PRAZOS & ATIVIDADES ACADÊMICAS INTERATIVO (6 Colunas) -->
+            <section class="liquid-card md:col-span-6 p-6 sm:p-8 flex flex-col justify-between">
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <div>
+                            <span class="text-[11px] uppercase tracking-widest text-ter font-semibold">
+                                Agenda Acadêmica
+                            </span>
+                            <h2 class="text-lg font-semibold tracking-tight mt-0.5">
+                                Prazos & Atividades
+                            </h2>
+                        </div>
+
+                        <!-- Filtros Minimalistas -->
+                        <div class="flex items-center gap-1 p-1 rounded-full bg-white/60 dark:bg-white/5 border border-subtle text-[11px]">
+                            <button type="button" data-filter="all" class="filter-btn px-2.5 py-1 rounded-full font-medium bg-white dark:bg-white/15 shadow-xs cursor-pointer">
+                                Todas
+                            </button>
+                            <button type="button" data-filter="pending" class="filter-btn px-2.5 py-1 rounded-full font-medium text-sec hover:text-current cursor-pointer">
+                                Pendentes
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Formulário Rápido de Adição -->
+                    <form id="add-task-form" class="flex items-center gap-2 mb-4">
+                        <input 
+                            id="new-task-input"
+                            type="text" 
+                            placeholder="Adicionar entrega ou prazo..." 
+                            class="w-full px-3.5 py-2 rounded-full bg-white/75 dark:bg-white/5 border border-subtle text-xs placeholder:text-ter focus:outline-none focus:border-[#2F9E41]"
+                        >
+                        <select 
+                            id="new-task-type"
+                            aria-label="Tipo de etiqueta"
+                            class="px-2.5 py-2 rounded-full bg-white/75 dark:bg-white/5 border border-subtle text-[11px] font-medium cursor-pointer focus:outline-none"
+                        >
+                            <option value="normal">Normal</option>
+                            <option value="urgent">Urgente</option>
+                        </select>
+                        <button 
+                            type="submit"
+                            aria-label="Adicionar atividade"
+                            class="px-3.5 py-2 rounded-full bg-[#2F9E41] hover:bg-[#34B54A] text-white text-xs font-medium shrink-0 transition-colors cursor-pointer shadow-sm"
+                        >
+                            + Add
+                        </button>
+                    </form>
+
+                    <!-- Lista Dinâmica de Atividades -->
+                    <div id="tasks-container" class="space-y-2.5 max-h-[210px] overflow-y-auto pr-1">
+                        <!-- Renderizado via JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- CARD 4: BOLETIM & RÁDIO IFSERTÃOPE (6 Colunas) -->
+            <section class="liquid-card md:col-span-6 p-6 sm:p-8 flex flex-col justify-between">
+                <div class="relative z-10 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <!-- Indicador Vermelho (#CD191E) estilo ponto do logo IF -->
+                        <span class="relative flex h-2.5 w-2.5">
+                            <span id="live-ping" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#CD191E] opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#CD191E]"></span>
+                        </span>
+                        <span class="text-[11px] uppercase tracking-widest font-semibold text-[#CD191E]">
+                            Ao Vivo · Rádio IFSertãoPE
+                        </span>
+                    </div>
+                    <span class="text-[11px] text-sec font-medium">Boletim do Sertão</span>
+                </div>
+
+                <!-- Conteúdo do Boletim & Visualizador de Onda Sonora -->
+                <div class="relative z-10 my-5 p-4 rounded-2xl bg-white/65 dark:bg-white/5 border border-subtle">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <span class="inline-block text-[10px] font-semibold uppercase tracking-wider text-[#2F9E41] mb-1">
+                                Edital & Pesquisa
+                            </span>
+                            <h3 id="radio-headline" class="text-base font-semibold leading-snug">
+                                Chamada aberta para bolsas PIBIC e Extensão Tecnológica 2026
+                            </h3>
+                            <p id="radio-sub" class="text-xs text-sec mt-1">
+                                Transmissão institucional · Campus Ouricuri & Reitoria
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Onda Sonora Minimalista -->
+                    <div id="waveform" class="flex items-center gap-1 h-7 mt-4 px-1" aria-hidden="true">
+                        <!-- Barras geradas via JS -->
+                    </div>
+                </div>
+
+                <!-- Controles de Reprodução -->
+                <div class="relative z-10 flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-2.5">
+                        <button 
+                            id="radio-play-btn"
+                            type="button"
+                            class="px-4 py-2 rounded-full bg-[#1C1B18] dark:bg-[#F5F2EB] text-white dark:text-[#161513] text-xs font-medium flex items-center gap-2 cursor-pointer transition-transform active:scale-95"
+                        >
+                            <svg id="radio-icon-play" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                            <svg id="radio-icon-pause" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                            </svg>
+                            <span id="radio-btn-label">Ouvir Boletim</span>
+                        </button>
+
+                        <button 
+                            id="radio-next-btn"
+                            type="button"
+                            class="glass-button px-3.5 py-2 rounded-full text-xs font-medium text-sec hover:text-current cursor-pointer"
+                        >
+                            Próxima pauta
+                        </button>
+                    </div>
+
+                    <span id="radio-timer" class="text-xs text-sec font-medium tabular-nums">01:14</span>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ==========================================================================
+         3. FLOATING VISIONOS DOCK — INDICADOR ATIVO EM VERMELHO #CD191E
+         ========================================================================== -->
+    <nav aria-label="Navegação Rápida do Portal" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-30">
+        <div class="liquid-pill px-3 py-2 flex items-center gap-2 sm:gap-3">
+            
+            <button type="button" data-dock="painel" class="dock-item active p-2.5 sm:px-3.5 sm:py-2 rounded-full flex flex-col items-center justify-center cursor-pointer text-current">
+                <span class="dock-tooltip">Painel Geral</span>
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                </svg>
+                <span class="dock-dot w-1.5 h-1.5 rounded-full bg-[#CD191E] mt-1 transition-opacity opacity-100"></span>
+            </button>
+
+            <button type="button" data-dock="suap" class="dock-item p-2.5 sm:px-3.5 sm:py-2 rounded-full flex flex-col items-center justify-center cursor-pointer text-sec hover:text-current">
+                <span class="dock-tooltip">Boletim SUAP</span>
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span class="dock-dot w-1.5 h-1.5 rounded-full bg-[#CD191E] mt-1 transition-opacity opacity-0"></span>
+            </button>
+
+            <button type="button" data-dock="biblioteca" class="dock-item p-2.5 sm:px-3.5 sm:py-2 rounded-full flex flex-col items-center justify-center cursor-pointer text-sec hover:text-current">
+                <span class="dock-tooltip">Biblioteca Pergamum</span>
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+                <span class="dock-dot w-1.5 h-1.5 rounded-full bg-[#CD191E] mt-1 transition-opacity opacity-0"></span>
+            </button>
+
+            <button type="button" data-dock="calendario" class="dock-item p-2.5 sm:px-3.5 sm:py-2 rounded-full flex flex-col items-center justify-center cursor-pointer text-sec hover:text-current">
+                <span class="dock-tooltip">Calendário Letivo</span>
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span class="dock-dot w-1.5 h-1.5 rounded-full bg-[#CD191E] mt-1 transition-opacity opacity-0"></span>
+            </button>
+
+        </div>
+    </nav>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const root = document.documentElement;
+            const cards = document.querySelectorAll('.liquid-card');
+
+            /* 1. BRILHO ESPECULAR BRANCO/DOURADO AO MOVER O MOUSE */
+            cards.forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+                    card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+                });
+            });
+
+            /* 2. ALTERNADOR DE TEMA (AREIA CLARA <-> ARDÓSIA QUENTE) */
+            const themeToggle = document.getElementById('theme-toggle');
+            const themeLabel = document.getElementById('theme-label');
+            const themeDot = document.getElementById('theme-dot');
+
+            themeToggle.addEventListener('click', () => {
+                const isDark = root.classList.toggle('dark');
+                themeLabel.textContent = isDark ? 'Ardósia Quente' : 'Areia Clara';
+                themeDot.style.backgroundColor = isDark ? '#CD191E' : '#2F9E41';
+                updateGlassSurface();
+            });
+
+            /* 3. SELETOR DE CAMPUS DO IFSERTÃOPE */
+            const campusSelect = document.getElementById('campus-select');
+            const campusBadgeText = document.getElementById('campus-badge-text');
+            const iraValue = document.getElementById('ira-value');
+            const freqValue = document.getElementById('freq-value');
+            const iraRing = document.getElementById('ira-ring');
+
+            const campusMetrics = {
+                'Ouricuri': { ira: '8,80', pct: 0.88, freq: '96%' },
+                'Petrolina': { ira: '9,10', pct: 0.91, freq: '98%' },
+                'Salgueiro': { ira: '8,55', pct: 0.855, freq: '94%' },
+                'Floresta': { ira: '8,90', pct: 0.89, freq: '97%' },
+                'Serra Talhada': { ira: '8,70', pct: 0.87, freq: '95%' }
+            };
+
+            campusSelect.addEventListener('change', (e) => {
+                const campus = e.target.value;
+                const data = campusMetrics[campus] || campusMetrics['Ouricuri'];
+                campusBadgeText.textContent = campus;
+                iraValue.textContent = data.ira;
+                freqValue.textContent = data.freq;
+                const circumference = 314.16;
+                iraRing.style.strokeDashoffset = (circumference * (1 - data.pct)).toFixed(2);
+            });
+
+            /* 4. CONTROLES ÓPTICOS DO VIDRO (BLUR E OPACIDADE EM TEMPO REAL) */
+            let currentBlur = 28;
+            let currentOpacity = 0.72;
+
+            function updateGlassSurface() {
+                const isDark = root.classList.contains('dark');
+                root.style.setProperty('--glass-blur', `${currentBlur}px`);
+                cards.forEach(card => {
+                    card.style.backdropFilter = `blur(${currentBlur}px) saturate(165%)`;
+                    card.style.webkitBackdropFilter = `blur(${currentBlur}px) saturate(165%)`;
+                    if (isDark) {
+                        const topAlpha = Math.min(0.95, currentOpacity + 0.06).toFixed(2);
+                        const botAlpha = Math.max(0.35, currentOpacity - 0.14).toFixed(2);
+                        card.style.background = `linear-gradient(145deg, rgba(38, 36, 32, ${topAlpha}) 0%, rgba(28, 26, 23, ${botAlpha}) 100%)`;
+                    } else {
+                        const topAlpha = Math.min(0.98, currentOpacity + 0.12).toFixed(2);
+                        const botAlpha = Math.max(0.32, currentOpacity - 0.14).toFixed(2);
+                        card.style.background = `linear-gradient(145deg, rgba(255, 255, 255, ${topAlpha}) 0%, rgba(255, 255, 255, ${botAlpha}) 100%)`;
+                    }
+                });
+            }
+
+            document.querySelectorAll('.liquid-slider-container').forEach(slider => {
+                const type = slider.dataset.slider;
+                const fill = slider.querySelector('.liquid-slider-fill');
+                let dragging = false;
+
+                function handleMove(clientX) {
+                    const rect = slider.getBoundingClientRect();
+                    const ratio = Math.max(0.08, Math.min(1, (clientX - rect.left) / rect.width));
+                    fill.style.width = `${Math.round(ratio * 100)}%`;
+
+                    if (type === 'blur') {
+                        currentBlur = Math.round(8 + ratio * 32); // 8px a 40px
+                        document.getElementById('val-blur').textContent = `${currentBlur}px`;
+                    } else if (type === 'opacity') {
+                        currentOpacity = Number((0.35 + ratio * 0.55).toFixed(2)); // 35% a 90%
+                        document.getElementById('val-opacity').textContent = `${Math.round(currentOpacity * 100)}%`;
+                    }
+                    updateGlassSurface();
+                }
+
+                slider.addEventListener('pointerdown', (e) => {
+                    dragging = true;
+                    slider.setPointerCapture(e.pointerId);
+                    handleMove(e.clientX);
+                });
+                slider.addEventListener('pointermove', (e) => {
+                    if (dragging) handleMove(e.clientX);
+                });
+                slider.addEventListener('pointerup', () => dragging = false);
+            });
+
+            /* 5. TOGGLES RÁPIDOS INSTITUCIONAIS */
+            const orbs = document.querySelectorAll('.orb');
+            document.querySelectorAll('.if-switch').forEach(sw => {
+                sw.addEventListener('click', () => {
+                    const isActive = sw.classList.toggle('active');
+                    sw.setAttribute('aria-checked', isActive);
+                    if (sw.dataset.toggle === 'focus') {
+                        orbs.forEach(o => o.style.opacity = isActive ? '0.25' : '1');
+                    }
+                });
+            });
+
+            /* 6. PRAZOS & ATIVIDADES ACADÊMICAS INTERATIVO */
+            let tasks = [
+                { id: 1, title: 'Relatório de Estágio Supervisionado — SUAP', tag: 'Urgente', type: 'urgent', done: false },
+                { id: 2, title: 'Artigo científico — Jornada de Iniciação (JINCE)', tag: 'Normal', type: 'normal', done: false },
+                { id: 3, title: 'Renovação de empréstimo — Biblioteca Pergamum', tag: 'Normal', type: 'normal', done: true }
+            ];
+            let currentFilter = 'all';
+
+            const tasksContainer = document.getElementById('tasks-container');
+            const pendingCountKpi = document.getElementById('pending-count-kpi');
+
+            function renderTasks() {
+                const pendingTotal = tasks.filter(t => !t.done).length;
+                pendingCountKpi.textContent = String(pendingTotal).padStart(2, '0');
+
+                const filtered = currentFilter === 'pending'
+                    ? tasks.filter(t => !t.done)
+                    : tasks;
+
+                tasksContainer.innerHTML = '';
+                filtered.forEach(task => {
+                    const row = document.createElement('div');
+                    row.className = 'p-3 rounded-2xl bg-white/65 dark:bg-white/5 border border-subtle flex items-center justify-between gap-3 transition-all hover:bg-white/90 dark:hover:bg-white/10';
+
+                    const badgeHtml = task.type === 'urgent'
+                        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#CD191E]/10 text-[#CD191E] shrink-0">
+                             <span class="w-1.5 h-1.5 rounded-full bg-[#CD191E]"></span>${task.tag}
+                           </span>`
+                        : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#2F9E41]/10 text-[#2F9E41] shrink-0">
+                             <span class="w-1.5 h-1.5 rounded-full bg-[#2F9E41]"></span>${task.tag}
+                           </span>`;
+
+                    row.innerHTML = `
+                        <button type="button" class="toggle-task flex items-center gap-3 text-left min-w-0 flex-1 cursor-pointer">
+                            <span class="w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
+                                task.done 
+                                    ? 'bg-[#2F9E41] border-[#2F9E41] text-white' 
+                                    : 'border-[#9B968B]/50 bg-white/70 dark:bg-transparent'
+                            }">
+                                ${task.done ? '<svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.8"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                            </span>
+                            <span class="text-xs font-medium truncate ${task.done ? 'line-through opacity-50' : ''}">
+                                ${task.title}
+                            </span>
+                        </button>
+                        ${badgeHtml}
+                    `;
+
+                    row.querySelector('.toggle-task').addEventListener('click', () => {
+                        task.done = !task.done;
+                        renderTasks();
+                    });
+
+                    tasksContainer.appendChild(row);
+                });
+            }
+
+            document.getElementById('add-task-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const input = document.getElementById('new-task-input');
+                const typeSelect = document.getElementById('new-task-type');
+                const text = input.value.trim();
+                if (!text) return;
+
+                tasks.unshift({
+                    id: Date.now(),
+                    title: text,
+                    tag: typeSelect.value === 'urgent' ? 'Urgente' : 'Normal',
+                    type: typeSelect.value,
+                    done: false
+                });
+                input.value = '';
+                renderTasks();
+            });
+
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentFilter = btn.dataset.filter;
+                    document.querySelectorAll('.filter-btn').forEach(b => {
+                        b.classList.remove('bg-white', 'dark:bg-white/15', 'shadow-xs', 'text-current');
+                        b.classList.add('text-sec');
+                    });
+                    btn.classList.add('bg-white', 'dark:bg-white/15', 'shadow-xs', 'text-current');
+                    btn.classList.remove('text-sec');
+                    renderTasks();
+                });
+            });
+
+            renderTasks();
+
+            /* 7. BOLETIM & RÁDIO IFSERTÃOPE (ONDA SONORA + PLAYER) */
+            const waveform = document.getElementById('waveform');
+            const barHeights = [28, 48, 72, 42, 85, 60, 35, 90, 68, 44, 78, 52, 30, 82, 64, 40, 74, 50, 34, 62, 45, 26];
+            barHeights.forEach((h, i) => {
+                const bar = document.createElement('span');
+                bar.className = 'flex-1 rounded-full transition-all duration-200';
+                bar.style.height = `${h}%`;
+                bar.style.backgroundColor = i < 8 ? '#2F9E41' : 'var(--ring-track)';
+                waveform.appendChild(bar);
+            });
+
+            const bulletins = [
+                {
+                    headline: 'Chamada aberta para bolsas PIBIC e Extensão Tecnológica 2026',
+                    sub: 'Transmissão institucional · Campus Ouricuri & Reitoria'
+                },
+                {
+                    headline: 'Calendário de renovação de matrícula e auxílios estudantis PRAE',
+                    sub: 'Informativo Estudantil · Todos os Campi do Sertão'
+                },
+                {
+                    headline: 'Mostra de Inovação e Robótica do Sertão Pernambucano',
+                    sub: 'Agenda Cultural & Científica · Entrada Gratuita'
+                }
+            ];
+
+            let bulletinIdx = 0;
+            let isRadioPlaying = false;
+            let radioSec = 74;
+            let radioTimerId = null;
+
+            const radioPlayBtn = document.getElementById('radio-play-btn');
+            const radioIconPlay = document.getElementById('radio-icon-play');
+            const radioIconPause = document.getElementById('radio-icon-pause');
+            const radioBtnLabel = document.getElementById('radio-btn-label');
+            const radioTimer = document.getElementById('radio-timer');
+
+            function updateRadioClock() {
+                const m = String(Math.floor(radioSec / 60)).padStart(2, '0');
+                const s = String(radioSec % 60).padStart(2, '0');
+                radioTimer.textContent = `${m}:${s}`;
+            }
+
+            radioPlayBtn.addEventListener('click', () => {
+                isRadioPlaying = !isRadioPlaying;
+                radioIconPlay.classList.toggle('hidden', isRadioPlaying);
+                radioIconPause.classList.toggle('hidden', !isRadioPlaying);
+                radioBtnLabel.textContent = isRadioPlaying ? 'Pausar' : 'Ouvir Boletim';
+
+                if (isRadioPlaying) {
+                    radioTimerId = setInterval(() => {
+                        radioSec++;
+                        updateRadioClock();
+                        waveform.querySelectorAll('span').forEach((bar, idx) => {
+                            const rand = Math.floor(Math.random() * 70) + 25;
+                            bar.style.height = `${rand}%`;
+                            bar.style.backgroundColor = idx <= (radioSec % barHeights.length) ? '#2F9E41' : 'var(--ring-track)';
+                        });
+                    }, 600);
+                } else {
+                    clearInterval(radioTimerId);
+                }
+            });
+
+            document.getElementById('radio-next-btn').addEventListener('click', () => {
+                bulletinIdx = (bulletinIdx + 1) % bulletins.length;
+                document.getElementById('radio-headline').textContent = bulletins[bulletinIdx].headline;
+                document.getElementById('radio-sub').textContent = bulletins[bulletinIdx].sub;
+                radioSec = 0;
+                updateRadioClock();
+            });
+
+            /* 8. DOCK FLUTUANTE VISIONOS COM PONTO ATIVO VERMELHO (#CD191E) */
+            const dockItems = document.querySelectorAll('.dock-item');
+            const card1Title = document.getElementById('card1-title');
+            const dockViews = {
+                painel: 'Rendimento & Frequência',
+                suap: 'Boletim & Notas SUAP',
+                biblioteca: 'Acervo Digital Pergamum',
+                calendario: 'Cronograma Letivo 2026.2'
+            };
+
+            dockItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    dockItems.forEach(btn => {
+                        btn.classList.remove('active', 'text-current');
+                        btn.classList.add('text-sec');
+                        btn.querySelector('.dock-dot').classList.replace('opacity-100', 'opacity-0');
+                    });
+
+                    item.classList.add('active', 'text-current');
+                    item.classList.remove('text-sec');
+                    item.querySelector('.dock-dot').classList.replace('opacity-0', 'opacity-100');
+
+                    const key = item.dataset.dock;
+                    if (dockViews[key]) {
+                        card1Title.textContent = dockViews[key];
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
