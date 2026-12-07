@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 
 import { auth, db } from '../config/firebase';
 import { useAuth } from '../contexts/AuthContext';
-import { montarRestricoes } from '../utils/consultas';
+import { montarRestricoes, validarOpcoes } from '../utils/consultas';
 import { mensagemErro } from '../utils/errosFirebase';
 
 // Listas e documentos em tempo real (spec §8.1–§8.4), presos ao usuário logado: sem usuário (ou
@@ -39,6 +39,8 @@ export default function useColecao(
 ) {
   const { user } = useAuth();
   const uid = user?.uid ?? null;
+  // Opções inválidas são erro de programação: falham sempre, não só quando há usuário e `ativo`.
+  validarOpcoes({ filtros, publica, ordenarPor });
   // A consulta descrita como texto: `filtros` chega como array novo a cada render, mas a chave só
   // muda quando a consulta muda de fato — e é ela que reassina o listener.
   const chave =

@@ -5,6 +5,23 @@
 // Regras (spec §8.1 e §8.2):
 // - consulta privada sempre tem where('uid','==',uid) — sem uid, nem monta;
 // - ordenarPor só em consulta pública: orderBy junto do filtro de uid exigiria índice composto.
+// Confere as opções que não dependem de usuário. O hook chama antes de decidir se assina, para o
+// erro de programação aparecer mesmo sem usuário ou com `ativo: false`.
+export function validarOpcoes({ filtros = [], publica = false, ordenarPor = null }) {
+  if (ordenarPor && !publica) {
+    throw new Error(
+      'useColecao: ordenarPor só é aceito com publica: true (com o filtro de uid exigiria índice composto). Ordene no app.',
+    );
+  }
+  for (const [campo, , valor] of filtros) {
+    if (valor === undefined) {
+      throw new Error(
+        `useColecao: o filtro "${campo}" está com valor undefined (JSON.stringify o transformaria em null e a consulta voltaria vazia).`,
+      );
+    }
+  }
+}
+
 export function montarRestricoes({
   uid,
   filtros = [],
@@ -12,11 +29,7 @@ export function montarRestricoes({
   ordenarPor = null,
   limite = null,
 }) {
-  if (ordenarPor && !publica) {
-    throw new Error(
-      'useColecao: ordenarPor só é aceito com publica: true (com o filtro de uid exigiria índice composto). Ordene no app.',
-    );
-  }
+  validarOpcoes({ filtros, publica, ordenarPor });
   if (!publica && !uid) {
     throw new Error('useColecao: consulta privada sem uid — ela seria recusada pelas regras.');
   }
