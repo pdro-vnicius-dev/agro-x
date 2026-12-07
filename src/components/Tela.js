@@ -1,3 +1,5 @@
+import { HeaderHeightContext } from '@react-navigation/elements';
+import { useContext } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -8,14 +10,24 @@ import FundoTela from './FundoTela';
 // comDock: reserva espaço embaixo para o dock flutuante das abas (telas de login/splash passam false).
 export default function Tela({ children, rolavel = true, comDock = true }) {
   const insets = useSafeAreaInsets();
+  // Cabeçalho transparente das pilhas (opcoesPilha): o fundo passa por trás dele, mas o conteúdo
+  // começa embaixo. A altura já inclui a barra de status; fora de navegador (ou sem cabeçalho) é 0.
+  const alturaCabecalho = useContext(HeaderHeightContext) ?? 0;
+  const comCabecalho = alturaCabecalho > 0;
   const espacoInferior = (comDock ? ALTURA_DOCK : espaco.lg) + insets.bottom;
   const conteudo = [styles.conteudo, { paddingBottom: espacoInferior }];
 
   return (
     <FundoTela>
-      <SafeAreaView edges={['top', 'left', 'right']} style={styles.preencher}>
+      <SafeAreaView
+        edges={comCabecalho ? ['left', 'right'] : ['top', 'left', 'right']}
+        style={styles.preencher}
+      >
         {/* Expo é edge-to-edge no Android: a janela não encolhe com o teclado, então 'padding' nas duas plataformas. */}
-        <KeyboardAvoidingView behavior="padding" style={styles.preencher}>
+        <KeyboardAvoidingView
+          behavior="padding"
+          style={[styles.preencher, comCabecalho && { marginTop: alturaCabecalho }]}
+        >
           {rolavel ? (
             <ScrollView
               contentContainerStyle={conteudo}

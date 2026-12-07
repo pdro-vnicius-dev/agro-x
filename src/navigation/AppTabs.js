@@ -1,0 +1,144 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+
+import BotaoCabecalho from '../components/BotaoCabecalho';
+import DockTabBar from '../components/DockTabBar';
+import Logo from '../components/Logo';
+import EmBreve from '../screens/EmBreve';
+import Painel from '../screens/inicio/Painel';
+import Perfil from '../screens/inicio/Perfil';
+import { opcoesPilha } from './opcoesPilha';
+
+// Rotas e params: "Contratos compartilhados" do plano (nomes exatos). Telas que ainda não
+// existem usam EmBreve — a task de cada módulo só troca o `component`.
+
+const Inicio = createNativeStackNavigator();
+const Rebanho = createNativeStackNavigator();
+const Roca = createNativeStackNavigator();
+const Financeiro = createNativeStackNavigator();
+const Feira = createNativeStackNavigator();
+const Abas = createBottomTabNavigator();
+
+function LogoCabecalho() {
+  return <Logo variante="recorte" altura={28} />;
+}
+
+function InicioStack() {
+  return (
+    <Inicio.Navigator screenOptions={opcoesPilha}>
+      <Inicio.Screen
+        name="Painel"
+        component={Painel}
+        options={({ navigation }) => ({
+          // "Pill header" da spec §16: logo pequena à esquerda, Perfil à direita.
+          title: '',
+          headerLeft: LogoCabecalho,
+          headerLeftBackgroundVisible: false,
+          headerRight: () => (
+            <BotaoCabecalho
+              icone="person-circle-outline"
+              rotulo="Perfil"
+              aoPressionar={() => navigation.navigate('Perfil')}
+            />
+          ),
+        })}
+      />
+      <Inicio.Screen name="Perfil" component={Perfil} options={{ title: 'Perfil' }} />
+    </Inicio.Navigator>
+  );
+}
+
+function RebanhoStack() {
+  return (
+    <Rebanho.Navigator screenOptions={opcoesPilha}>
+      <Rebanho.Screen name="ListaAnimais" component={EmBreve} options={{ title: 'Rebanho' }} />
+      <Rebanho.Screen name="DetalheAnimal" component={EmBreve} options={{ title: 'Animal' }} />
+      <Rebanho.Screen name="FormAnimal" component={EmBreve} options={{ title: 'Animal' }} />
+      <Rebanho.Screen name="FormManejo" component={EmBreve} options={{ title: 'Manejo' }} />
+      <Rebanho.Screen name="FormPesagem" component={EmBreve} options={{ title: 'Pesagem' }} />
+    </Rebanho.Navigator>
+  );
+}
+
+function RocaStack() {
+  return (
+    <Roca.Navigator screenOptions={opcoesPilha}>
+      <Roca.Screen name="ListaPlantios" component={EmBreve} options={{ title: 'Roça' }} />
+      <Roca.Screen name="DetalhePlantio" component={EmBreve} options={{ title: 'Plantio' }} />
+      <Roca.Screen name="FormPlantio" component={EmBreve} options={{ title: 'Plantio' }} />
+      <Roca.Screen name="FormAtividade" component={EmBreve} options={{ title: 'Atividade' }} />
+    </Roca.Navigator>
+  );
+}
+
+function FinanceiroStack() {
+  return (
+    <Financeiro.Navigator screenOptions={opcoesPilha}>
+      <Financeiro.Screen
+        name="ResumoFinanceiro"
+        component={EmBreve}
+        options={{ title: 'Financeiro' }}
+      />
+      <Financeiro.Screen
+        name="FormLancamento"
+        component={EmBreve}
+        options={{ title: 'Lançamento' }}
+      />
+    </Financeiro.Navigator>
+  );
+}
+
+function FeiraStack() {
+  return (
+    <Feira.Navigator screenOptions={opcoesPilha}>
+      <Feira.Screen name="Feira" component={EmBreve} options={{ title: 'Feira' }} />
+      <Feira.Screen name="DetalheAnuncio" component={EmBreve} options={{ title: 'Anúncio' }} />
+      <Feira.Screen name="FormAnuncio" component={EmBreve} options={{ title: 'Anúncio' }} />
+    </Feira.Navigator>
+  );
+}
+
+// Ícone da aba: contorno quando inativa, preenchido quando ativa (o DockTabBar passa focused/color/size).
+function IconeAba({ nome, focused, color, size }) {
+  return <Ionicons name={focused ? nome : `${nome}-outline`} color={color} size={size} />;
+}
+
+const opcoesAba = (title, icone) => ({
+  title,
+  tabBarIcon: (props) => <IconeAba nome={icone} {...props} />,
+});
+
+const renderizarDock = (props) => <DockTabBar {...props} />;
+
+export default function AppTabs() {
+  return (
+    <Abas.Navigator tabBar={renderizarDock} screenOptions={{ headerShown: false }}>
+      <Abas.Screen
+        name="InicioTab"
+        component={InicioStack}
+        options={opcoesAba('Início', 'home')}
+      />
+      <Abas.Screen
+        name="RebanhoTab"
+        component={RebanhoStack}
+        options={opcoesAba('Rebanho', 'paw')}
+      />
+      <Abas.Screen
+        name="RocaTab"
+        component={RocaStack}
+        options={opcoesAba('Roça', 'leaf')}
+      />
+      <Abas.Screen
+        name="FinanceiroTab"
+        component={FinanceiroStack}
+        options={opcoesAba('Financeiro', 'wallet')}
+      />
+      <Abas.Screen
+        name="FeiraTab"
+        component={FeiraStack}
+        options={opcoesAba('Feira', 'storefront')}
+      />
+    </Abas.Navigator>
+  );
+}
