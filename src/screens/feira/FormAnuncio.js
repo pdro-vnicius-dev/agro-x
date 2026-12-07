@@ -113,7 +113,7 @@ function PortaWhatsapp({ navigation }) {
 function FormularioAnuncio({ anuncio, navigation }) {
   const { user, perfil } = useAuth();
   const { valores, erros, setErros, mudar } = useFormulario(valoresIniciaisAnuncio(anuncio));
-  const { produto, resumo } = useReferenciaPreco(valores.titulo, valores.categoria);
+  const { produto, resumo, carregando, erro } = useReferenciaPreco(valores.titulo, valores.categoria);
   // Toque duplo em Salvar durante a volta da tela não pode criar dois anúncios.
   const enviado = useRef(false);
 
@@ -133,7 +133,8 @@ function FormularioAnuncio({ anuncio, navigation }) {
 
   // Linha informativa: nunca bloqueia o salvar; preço inválido conta como 0 (nunca vermelho).
   function linhaTeto() {
-    if (!produto) return null;
+    // Dica só: some enquanto carrega ou se falhar (o cartão do detalhe é que mostra o erro).
+    if (!produto || carregando || erro) return null;
     if (resumo?.mediaCentavos == null) {
       return <Text style={[styles.teto, styles.tetoNeutro]}>Sem preço na pesquisa para {produto.rotulo} ainda.</Text>;
     }
