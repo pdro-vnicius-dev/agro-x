@@ -227,6 +227,31 @@ describe('AuthContext: cadastro', () => {
     expect(ctx.perfil).toEqual(PERFIL);
   });
 
+  test('cadastro lento: se a conta mudou durante a escrita, o perfil dela não é publicado', async () => {
+    criarContaAvisandoListener(USER);
+    let terminarEscrita;
+    garantirPerfil.mockReturnValue(
+      new Promise((resolver) => {
+        terminarEscrita = () => resolver(PERFIL);
+      }),
+    );
+    await montar();
+    await eventoAuth(null);
+
+    let cadastro;
+    await act(async () => {
+      cadastro = ctx.cadastrar({ ...DADOS_CADASTRO, email: USER.email, senha: 'segredo' });
+    });
+    // Logout (e outra conta entrando) enquanto a escrita do perfil ainda não terminou.
+    auth.currentUser = { uid: 'u2', email: 'outra@exemplo.com' };
+    await act(async () => {
+      terminarEscrita();
+      await cadastro;
+    });
+
+    expect(ctx.perfil).toBeNull();
+  });
+
   test('conta criada mas perfil não gravado: erro marcado e nova tentativa com os dados digitados', async () => {
     criarContaAvisandoListener(USER);
     garantirPerfil
