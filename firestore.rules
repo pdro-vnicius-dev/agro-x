@@ -8,7 +8,7 @@ service cloud.firestore {
     function novo() { return request.resource.data; }
     function precoValido() {
       return novo().precoCentavos is int && novo().precoCentavos > 0
-        && novo().pesquisa in ['animais','hortalicas','graos','laticinios']
+        && novo().pesquisa in ['animais','hortalicas','frutas','graos','laticinios','outros']
         && novo().item is string && novo().data is string;
     }
 

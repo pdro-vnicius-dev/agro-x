@@ -21,10 +21,17 @@ const TRES = [
 ];
 
 describe('catálogo PESQUISAS_PRECO', () => {
-  test('4 pesquisas com 3, 17, 6 e 7 itens, todos com unidade', () => {
-    expect(PESQUISAS_PRECO.map((p) => p.valor)).toEqual(['animais', 'hortalicas', 'graos', 'laticinios']);
-    expect(PESQUISAS_PRECO.map((p) => p.itens.length)).toEqual([3, 17, 6, 7]);
+  test('6 pesquisas com 3, 12, 10, 6, 7 e 5 itens, todos com unidade', () => {
+    expect(PESQUISAS_PRECO.map((p) => p.valor)).toEqual(['animais', 'hortalicas', 'frutas', 'graos', 'laticinios', 'outros']);
+    expect(PESQUISAS_PRECO.map((p) => p.itens.length)).toEqual([3, 12, 10, 6, 7, 5]);
     PESQUISAS_PRECO.forEach((p) => p.itens.forEach((i) => expect(i.unidade).toBeTruthy()));
+  });
+  test('frutas e outros com todos os itens em kg', () => {
+    ['frutas', 'outros'].forEach((v) => pesquisaDe(v).itens.forEach((i) => expect(i.unidade).toBe('kg')));
+  });
+  test('nenhum valor de item repetido no catálogo inteiro', () => {
+    const valores = PESQUISAS_PRECO.flatMap((p) => p.itens.map((i) => i.valor));
+    expect(new Set(valores).size).toBe(valores.length);
   });
   test('local nulo em grãos e laticínios', () => {
     expect(pesquisaDe('graos').local).toBeNull();
