@@ -11,6 +11,7 @@ import Tela from '../../components/Tela';
 import Vazio from '../../components/Vazio';
 import { useAuth } from '../../contexts/AuthContext';
 import useColecao from '../../hooks/useColecao';
+import useReferenciaPreco from '../../hooks/useReferenciaPreco';
 import { cores, espaco } from '../../theme';
 import { TODAS } from '../../utils/animais';
 import {
@@ -21,6 +22,8 @@ import {
   filtrarAnuncios,
   subtituloAnuncio,
 } from '../../utils/anuncios';
+import { textoVariacao } from '../../utils/precos';
+import { textoTeto } from '../../utils/referenciaPreco';
 import PesquisaPrecos from './PesquisaPrecos';
 
 const MODO_ANUNCIOS = 'anuncios';
@@ -55,6 +58,8 @@ export default function Feira({ navigation }) {
     [itens, aba, user?.uid, busca, categoria],
   );
 
+  const referencia = useReferenciaPreco(modo === MODO_ANUNCIOS ? busca : '', categoria);
+
   const novoAnuncio = () => navigation.navigate('FormAnuncio');
   const novoPreco = () => navigation.navigate('FormPreco', { pesquisa });
   const precos = modo === MODO_PRECOS;
@@ -77,6 +82,25 @@ export default function Feira({ navigation }) {
         icone="storefront-outline"
         mensagem="Nenhum anúncio na Feira ainda. Seja o primeiro a anunciar."
         acao={{ titulo: 'Criar anúncio', aoPressionar: novoAnuncio }}
+      />
+    );
+  }
+
+  function cartaoReferencia() {
+    const { produto, resumo, carregando: carregandoRef, erro: erroRef } = referencia;
+    if (!produto) return null;
+    let subtitulo;
+    if (carregandoRef) subtitulo = 'Carregando…';
+    else if (erroRef) subtitulo = erroRef;
+    else if (resumo?.mediaCentavos == null) subtitulo = 'Sem preço na pesquisa ainda';
+    else subtitulo = `Teto ${textoTeto(resumo.mediaCentavos, produto.unidade)} · ${textoVariacao(resumo.variacao)}`;
+    return (
+      <CartaoItem
+        titulo={`Referência da pesquisa · ${produto.rotulo}`}
+        subtitulo={subtitulo}
+        aoPressionar={() =>
+          navigation.navigate('DetalhePreco', { pesquisa: produto.pesquisa, item: produto.item })
+        }
       />
     );
   }
@@ -140,6 +164,7 @@ export default function Feira({ navigation }) {
               valor={categoria}
               aoMudar={setCategoria}
             />
+            {cartaoReferencia()}
             {lista()}
           </>
         )}
