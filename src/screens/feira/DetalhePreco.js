@@ -106,7 +106,7 @@ export default function DetalhePreco({ navigation, route }) {
               {recentes.map((r) => (
                 <CartaoItem
                   key={r.id}
-                  titulo={`${formatarMoeda(r.precoCentavos)} · ${formatarData(r.data)}`}
+                  titulo={`${formatarMoeda(r.precoCentavos)} / ${r.unidade} · ${formatarData(r.data)}`}
                   subtitulo={[r.local, r.nomePesquisador ? `por ${r.nomePesquisador}` : null]
                     .filter(Boolean)
                     .join(' · ')}
