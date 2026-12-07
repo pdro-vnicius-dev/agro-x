@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 
+import { TAMANHO_BOTAO_FLUTUANTE } from '../../components/BotaoFlutuante';
 import CartaoItem from '../../components/CartaoItem';
 import Carregando from '../../components/Carregando';
 import Eyebrow from '../../components/Eyebrow';
@@ -102,9 +103,10 @@ const styles = StyleSheet.create({
     gap: espaco.xs,
     marginBottom: espaco.md,
   },
+  // Espaço no fim para o último item não ficar embaixo do "+".
   lista: {
     flexGrow: 1,
-    paddingBottom: espaco.md,
+    paddingBottom: TAMANHO_BOTAO_FLUTUANTE + espaco.md,
   },
   direita: {
     alignItems: 'flex-end',
