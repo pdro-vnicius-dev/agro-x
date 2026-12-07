@@ -23,8 +23,8 @@ import FormPlantio from '../screens/roca/FormPlantio';
 import ListaPlantios from '../screens/roca/ListaPlantios';
 import { opcoesPilha } from './opcoesPilha';
 
-// Rotas e params: "Contratos compartilhados" do plano (nomes exatos). Telas que ainda não
-// existem usam EmBreve — a task de cada módulo só troca o `component`.
+// Rotas e params: "Contratos compartilhados" do plano (nomes exatos). Cada módulo tem sua pilha
+// de telas em src/screens/.
 
 const Inicio = createNativeStackNavigator();
 const Rebanho = createNativeStackNavigator();
