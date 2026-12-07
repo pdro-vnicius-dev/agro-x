@@ -56,10 +56,28 @@ export function mediasPorPeriodo(registros, periodo) {
   });
 }
 
-// → { percentual, rotuloAnterior } | null.
+// Chave do período imediatamente anterior no calendário. O formato diz o período:
+// mensal "AAAA-MM" → mês anterior (o dia 1 menos um dia cai nele, com virada de ano);
+// semanal "AAAA-MM-DD" (segunda-feira) → segunda-feira anterior.
+function chaveAnterior(chave) {
+  if (chave.length === 7) return mesISO(somarDias(`${chave}-01`, -1));
+  return somarDias(chave, -7);
+}
+
+// → { percentual, rotuloAnterior } | null (spec §8).
+// `medias` vem de mediasPorPeriodo: só os períodos que TÊM registro, do mais antigo ao mais novo.
+// Compara o atual com o período imediatamente anterior; se ele não tem registro, null: a lista e a
+// Feira não mostram rotuloAnterior, então a seta tem de querer dizer sempre "desde a semana/mês passado".
 export function variacaoPreco(medias) {
-  // Regra escrita pelo Pedro (spec §8)
-  return null;
+  if (medias.length < 2) return null;
+  const atual = medias[medias.length - 1];
+  const anterior = medias[medias.length - 2];
+  if (anterior.chave !== chaveAnterior(atual.chave) || anterior.mediaCentavos <= 0) return null;
+  const bruto = ((atual.mediaCentavos - anterior.mediaCentavos) / anterior.mediaCentavos) * 100;
+  // 1 casa antes do limite de "estável" (textoVariacao): o limite vale sobre o número mostrado.
+  // `|| 0` troca o zero negativo por 0.
+  const percentual = Math.round(bruto * 10) / 10 || 0;
+  return { percentual, rotuloAnterior: anterior.rotulo };
 }
 
 // null → "sem comparação"; |p| < 1 → "estável"; senão "↑ 5,2%" / "↓ 1,6%".
