@@ -7,7 +7,11 @@ import { useFonts } from '@expo-google-fonts/inter/useFonts';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import CatalogoComponentes from './src/screens/CatalogoComponentes';
+import { variavelAusente } from './src/config/ambiente';
+import ConfigAusente from './src/screens/ConfigAusente';
+
+// O .env é lido no build do bundle: basta conferir uma vez.
+const AUSENTE = variavelAusente();
 
 export default function App() {
   const [fontesProntas, erroFontes] = useFonts({
@@ -20,10 +24,22 @@ export default function App() {
   // Espera a Inter carregar; se falhar, segue com a fonte do sistema em vez de travar.
   if (!fontesProntas && !erroFontes) return null;
 
+  if (AUSENTE) {
+    return (
+      <SafeAreaProvider>
+        <StatusBar style="dark" />
+        <ConfigAusente nome={AUSENTE} />
+      </SafeAreaProvider>
+    );
+  }
+
+  // require (e não import): com o .env incompleto o Firebase nem chega a ser carregado. No Metro,
+  // um módulo que lança ao carregar é erro fatal — o try/catch de quem importou não o pega.
+  const AppRaiz = require('./src/navigation/AppRaiz').default;
   return (
-    <SafeAreaProvider>
+    <>
       <StatusBar style="dark" />
-      <CatalogoComponentes />
-    </SafeAreaProvider>
+      <AppRaiz />
+    </>
   );
 }

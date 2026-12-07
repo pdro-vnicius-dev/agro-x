@@ -11,6 +11,8 @@ const MENSAGENS = {
   unavailable: 'Sem conexão com a internet.',
   'auth/too-many-requests': 'Muitas tentativas. Aguarde um pouco e tente de novo.',
   'permission-denied': 'Você não tem permissão para isso.',
+  // Do app (AuthContext.atualizarPerfil), não do Firebase.
+  'perfil/nao-carregado': 'Seu perfil ainda não carregou. Confira a internet e tente de novo.',
 };
 
 export function mensagemErro(erro) {
