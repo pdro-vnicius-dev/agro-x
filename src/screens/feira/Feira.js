@@ -21,12 +21,22 @@ import {
   filtrarAnuncios,
   subtituloAnuncio,
 } from '../../utils/anuncios';
+import PesquisaPrecos from './PesquisaPrecos';
+
+const MODO_ANUNCIOS = 'anuncios';
+const MODO_PRECOS = 'precos';
+const MODOS_FEIRA = [
+  { valor: MODO_ANUNCIOS, rotulo: 'Anúncios' },
+  { valor: MODO_PRECOS, rotulo: 'Preços' },
+];
 
 // Feira: "Todos" lê a vitrine pública (só orderBy + limit, sem where: não pede índice composto;
 // o filtro `ativo` é feito no app). "Meus" lê só os anúncios do usuário, inclusive os inativos.
 // Só a aba aberta mantém listener.
 export default function Feira({ navigation }) {
   const { user } = useAuth();
+  const [modo, setModo] = useState(MODO_ANUNCIOS);
+  const [pesquisa, setPesquisa] = useState('animais');
   const [aba, setAba] = useState(ABA_TODOS);
   const [busca, setBusca] = useState('');
   const [categoria, setCategoria] = useState(TODAS);
@@ -35,9 +45,9 @@ export default function Feira({ navigation }) {
     publica: true,
     ordenarPor: ['criadoEm', 'desc'],
     limite: 50,
-    ativo: aba === ABA_TODOS,
+    ativo: modo === MODO_ANUNCIOS && aba === ABA_TODOS,
   });
-  const meus = useColecao('anuncios', { ativo: aba === ABA_MEUS });
+  const meus = useColecao('anuncios', { ativo: modo === MODO_ANUNCIOS && aba === ABA_MEUS });
   const { itens, carregando, erro } = aba === ABA_TODOS ? todos : meus;
 
   const visiveis = useMemo(
@@ -46,6 +56,8 @@ export default function Feira({ navigation }) {
   );
 
   const novoAnuncio = () => navigation.navigate('FormAnuncio');
+  const novoPreco = () => navigation.navigate('FormPreco', { pesquisa });
+  const precos = modo === MODO_PRECOS;
 
   function vazioDaAba() {
     if (itens.length > 0) {
@@ -103,24 +115,39 @@ export default function Feira({ navigation }) {
   return (
     <View style={styles.raiz}>
       <Tela rolavel={false}>
-        <Seletor opcoes={ABAS_FEIRA} valor={aba} aoMudar={setAba} />
-        <Campo
-          valor={busca}
-          aoMudar={setBusca}
-          placeholder="Buscar por título"
-          accessibilityLabel="Buscar por título"
-          autoCorrect={false}
-          returnKeyType="search"
-        />
-        <Seletor
-          rotulo="Categoria"
-          opcoes={FILTROS_CATEGORIA}
-          valor={categoria}
-          aoMudar={setCategoria}
-        />
-        {lista()}
+        <Seletor opcoes={MODOS_FEIRA} valor={modo} aoMudar={setModo} />
+        {precos ? (
+          <PesquisaPrecos
+            navigation={navigation}
+            pesquisa={pesquisa}
+            aoMudarPesquisa={setPesquisa}
+            ativo={precos}
+          />
+        ) : (
+          <>
+            <Seletor opcoes={ABAS_FEIRA} valor={aba} aoMudar={setAba} />
+            <Campo
+              valor={busca}
+              aoMudar={setBusca}
+              placeholder="Buscar por título"
+              accessibilityLabel="Buscar por título"
+              autoCorrect={false}
+              returnKeyType="search"
+            />
+            <Seletor
+              rotulo="Categoria"
+              opcoes={FILTROS_CATEGORIA}
+              valor={categoria}
+              aoMudar={setCategoria}
+            />
+            {lista()}
+          </>
+        )}
       </Tela>
-      <BotaoFlutuante rotulo="Criar anúncio" aoPressionar={novoAnuncio} />
+      <BotaoFlutuante
+        rotulo={precos ? 'Registrar preço' : 'Criar anúncio'}
+        aoPressionar={precos ? novoPreco : novoAnuncio}
+      />
     </View>
   );
 }

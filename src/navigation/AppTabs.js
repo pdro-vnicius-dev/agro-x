@@ -6,6 +6,7 @@ import BotaoCabecalho from '../components/BotaoCabecalho';
 import DockTabBar from '../components/DockTabBar';
 import Logo from '../components/Logo';
 import DetalheAnuncio from '../screens/feira/DetalheAnuncio';
+import DetalhePreco from '../screens/feira/DetalhePreco';
 import ListaFeira from '../screens/feira/Feira';
 import FormAnuncio from '../screens/feira/FormAnuncio';
 import FormLancamento from '../screens/financeiro/FormLancamento';
@@ -21,6 +22,7 @@ import DetalhePlantio from '../screens/roca/DetalhePlantio';
 import FormAtividade from '../screens/roca/FormAtividade';
 import FormPlantio from '../screens/roca/FormPlantio';
 import ListaPlantios from '../screens/roca/ListaPlantios';
+import { itemDe } from '../utils/precos';
 import { opcoesPilha } from './opcoesPilha';
 
 // Rotas e params: "Contratos compartilhados" do plano (nomes exatos). Cada módulo tem sua pilha
@@ -127,6 +129,13 @@ function FeiraStack() {
     <Feira.Navigator screenOptions={opcoesPilha}>
       <Feira.Screen name="Feira" component={ListaFeira} options={{ title: 'Feira' }} />
       <Feira.Screen name="DetalheAnuncio" component={DetalheAnuncio} options={{ title: 'Anúncio' }} />
+      <Feira.Screen
+        name="DetalhePreco"
+        component={DetalhePreco}
+        options={({ route }) => ({
+          title: itemDe(route.params?.pesquisa, route.params?.item)?.rotulo ?? 'Preço',
+        })}
+      />
       <Feira.Screen
         name="FormAnuncio"
         component={FormAnuncio}
