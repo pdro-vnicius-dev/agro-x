@@ -8,6 +8,11 @@ import Logo from '../components/Logo';
 import EmBreve from '../screens/EmBreve';
 import Painel from '../screens/inicio/Painel';
 import Perfil from '../screens/inicio/Perfil';
+import DetalheAnimal from '../screens/rebanho/DetalheAnimal';
+import FormAnimal from '../screens/rebanho/FormAnimal';
+import FormManejo from '../screens/rebanho/FormManejo';
+import FormPesagem from '../screens/rebanho/FormPesagem';
+import ListaAnimais from '../screens/rebanho/ListaAnimais';
 import { opcoesPilha } from './opcoesPilha';
 
 // Rotas e params: "Contratos compartilhados" do plano (nomes exatos). Telas que ainda não
@@ -52,11 +57,23 @@ function InicioStack() {
 function RebanhoStack() {
   return (
     <Rebanho.Navigator screenOptions={opcoesPilha}>
-      <Rebanho.Screen name="ListaAnimais" component={EmBreve} options={{ title: 'Rebanho' }} />
-      <Rebanho.Screen name="DetalheAnimal" component={EmBreve} options={{ title: 'Animal' }} />
-      <Rebanho.Screen name="FormAnimal" component={EmBreve} options={{ title: 'Animal' }} />
-      <Rebanho.Screen name="FormManejo" component={EmBreve} options={{ title: 'Manejo' }} />
-      <Rebanho.Screen name="FormPesagem" component={EmBreve} options={{ title: 'Pesagem' }} />
+      <Rebanho.Screen name="ListaAnimais" component={ListaAnimais} options={{ title: 'Rebanho' }} />
+      <Rebanho.Screen name="DetalheAnimal" component={DetalheAnimal} options={{ title: 'Animal' }} />
+      <Rebanho.Screen
+        name="FormAnimal"
+        component={FormAnimal}
+        options={({ route }) => ({ title: route.params?.id ? 'Editar animal' : 'Novo animal' })}
+      />
+      <Rebanho.Screen
+        name="FormManejo"
+        component={FormManejo}
+        options={({ route }) => ({ title: route.params?.id ? 'Editar manejo' : 'Novo manejo' })}
+      />
+      <Rebanho.Screen
+        name="FormPesagem"
+        component={FormPesagem}
+        options={({ route }) => ({ title: route.params?.id ? 'Editar pesagem' : 'Nova pesagem' })}
+      />
     </Rebanho.Navigator>
   );
 }
