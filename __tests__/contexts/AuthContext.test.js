@@ -51,6 +51,7 @@ let emitirAuth;
 let raiz;
 
 function Sonda() {
+  // eslint-disable-next-line react-hooks/globals -- sonda de teste: captura o retorno do hook
   ctx = useAuth();
   return null;
 }
