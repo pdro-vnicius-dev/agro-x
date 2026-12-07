@@ -116,8 +116,10 @@ Semanal · Feira do gado
 - `chavePeriodo(dataISO, periodo)`: semanal → data ISO da **segunda-feira** daquela semana; mensal → `"AAAA-MM"`. Conta feita sobre a string, sem fuso (usar os helpers de `utils/datas.js`).
 - `rotuloPeriodo(chave, periodo)`: `"30/11"` ou `"dez/26"`.
 - `mediasPorPeriodo(registros, periodo)` → `[{ chave, rotulo, mediaCentavos, quantidade }]`, do período mais antigo ao mais novo; média arredondada para centavo inteiro.
-- **`variacaoPreco(medias)`** → número percentual (ex. `-1.6`) ou `null` quando não há com o que comparar. **Esta regra o Pedro escreve durante a implementação** (comparar com o período imediatamente anterior ou com o último que tem registro; a partir de quanto conta como "estável"). As telas só consomem o resultado.
-- `resumoItem(registros, periodo)` → `{ mediaCentavos | null, rotuloPeriodo, quantidade, variacao }` para a lista e o detalhe.
+- **`variacaoPreco(medias)`** → `{ percentual, rotuloAnterior }` ou `null` quando não há com o que comparar. `percentual` é número com sinal (ex. `-1.6`); `rotuloAnterior` é o rótulo do período usado na comparação (ex. `"23/11"`). **Esta regra o Pedro escreve durante a implementação**: com qual período comparar (o imediatamente anterior ou o último que tem registro) e o arredondamento. O formato de retorno acima é fixo, para as telas e os testes poderem contar com ele.
+- `textoVariacao(variacao)` → `"↑ 5,2%"`, `"↓ 1,6%"`, `"estável"` ou `"sem comparação"` (`null`). *Decisão do designer:* "estável" quando `|percentual| < 1`.
+- `resumoItem(registros, periodo)` → `{ mediaCentavos | null, rotuloPeriodo, quantidade, variacao }` para a lista e o detalhe (`variacao` no formato de `variacaoPreco`). O DetalhePreco mostra também "comparado com {rotuloAnterior}".
+- *Decisão do designer:* a unidade do **catálogo** é a oficial; as médias usam todos os registros do item, sem filtrar por `unidade`. O `unidade` gravado no registro só aparece na lista de registros (histórico).
 - `validarPreco`, `montarPreco(valores, { perfil, editando })`, `valoresIniciaisPreco` — mesmo formato de `utils/anuncios.js`.
 
 ## 9. Consultas e regras
@@ -133,7 +135,9 @@ match /precos/{id} {
   allow delete: if logado() && (resource == null || dono());
 }
 ```
-`precoValido()` = `novo().precoCentavos is int && novo().precoCentavos > 0 && novo().pesquisa in ['animais','hortalicas','graos','laticinios'] && novo().item is string && novo().data is string`. Depois, publicar no console do Firebase (projeto `agro-x-142ac`).
+`precoValido()` = `novo().precoCentavos is int && novo().precoCentavos > 0 && novo().pesquisa in ['animais','hortalicas','graos','laticinios'] && novo().item is string && novo().data is string`.
+
+**Publicação:** à mão, no console do Firebase (projeto `agro-x-142ac`, Firestore → Regras), pelo navegador embutido, como foi feito com as regras atuais, e só com o OK do Pedro. Sem Firebase CLI. Depois de publicar, conferir que o texto no console é igual ao `firestore.rules`.
 
 ## 10. Data no navegador (prévia)
 
@@ -141,7 +145,7 @@ match /precos/{id} {
 
 ## 11. Dados de exemplo
 
-Depois de pronto, registrar na conta do Pedro alguns preços de exemplo dos itens do PDF, em 2–3 períodos, para a demonstração mostrar histórico e variação. São valores de exemplo, não a pesquisa real: o ideal é os grupos lançarem os números verdadeiros antes da apresentação.
+Depois de pronto, registrar pela própria interface do app, na prévia web (onde o Pedro já está logado), alguns preços de exemplo dos itens do PDF, em 2–3 períodos, para a demonstração mostrar histórico e variação. Sem script de seed e sem credencial de serviço. São valores de exemplo, não a pesquisa real: o ideal é os grupos lançarem os números verdadeiros antes da apresentação.
 
 ## 12. Git
 
