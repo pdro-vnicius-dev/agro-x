@@ -1,7 +1,9 @@
 import {
+  MARGEM_TETO_PERCENTUAL,
   palavrasDoTexto,
   encontrarProduto,
   situacaoTeto,
+  tetoDaMedia,
   textoTeto,
   textoSituacao,
 } from '../../src/utils/referenciaPreco';
@@ -56,6 +58,17 @@ describe('encontrarProduto', () => {
   });
 });
 
+describe('tetoDaMedia', () => {
+  test('o teto é a média da pesquisa mais 10%, arredondado ao centavo', () => {
+    expect(MARGEM_TETO_PERCENTUAL).toBe(10);
+    expect(tetoDaMedia(315000)).toBe(346500);
+    expect(tetoDaMedia(355)).toBe(391);
+  });
+  test('sem média não há teto', () => {
+    expect(tetoDaMedia(null)).toBeNull();
+  });
+});
+
 describe('situacaoTeto', () => {
   const teto = { tetoCentavos: 315000, unidadeItem: 'cabeça' };
   test('sem teto, a combinar e unidade diferente', () => {
@@ -67,6 +80,13 @@ describe('situacaoTeto', () => {
     expect(situacaoTeto({ precoCentavos: 320000, unidade: '' }, teto)).toEqual({ tipo: 'acima', percentual: 1.6 });
     expect(situacaoTeto({ precoCentavos: 300000, unidade: 'Cabeças' }, teto)).toEqual({ tipo: 'dentro' });
     expect(situacaoTeto({ precoCentavos: 315000, unidade: 'cabeça' }, teto)).toEqual({ tipo: 'dentro' });
+  });
+  test('produto achado em outra categoria fica sem selo, mesmo a combinar', () => {
+    const deOutra = { ...teto, mesmaCategoria: false };
+    expect(situacaoTeto({ precoCentavos: 500000, unidade: '' }, deOutra)).toEqual({ tipo: 'outra-categoria' });
+    expect(situacaoTeto({ precoCentavos: 0, unidade: '' }, deOutra)).toEqual({ tipo: 'outra-categoria' });
+    expect(situacaoTeto({ precoCentavos: 500000, unidade: '' }, { ...deOutra, tetoCentavos: null })).toEqual({ tipo: 'sem-teto' });
+    expect(textoSituacao({ tipo: 'outra-categoria' })).toBeNull();
   });
   test('acima por menos de 0,05% não vira selo +0,0%', () => {
     expect(situacaoTeto({ precoCentavos: 315050, unidade: '' }, teto)).toEqual({ tipo: 'dentro' });

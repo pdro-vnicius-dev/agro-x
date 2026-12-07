@@ -87,13 +87,13 @@ export default function Feira({ navigation }) {
   }
 
   function cartaoReferencia() {
-    const { produto, resumo, carregando: carregandoRef, erro: erroRef } = referencia;
+    const { produto, resumo, tetoCentavos, carregando: carregandoRef, erro: erroRef } = referencia;
     if (!produto) return null;
     let subtitulo;
     if (carregandoRef) subtitulo = 'Carregando…';
     else if (erroRef) subtitulo = erroRef;
-    else if (resumo?.mediaCentavos == null) subtitulo = 'Sem preço na pesquisa ainda';
-    else subtitulo = `Teto ${textoTeto(resumo.mediaCentavos, produto.unidade)} · ${textoVariacao(resumo.variacao)}`;
+    else if (tetoCentavos === null) subtitulo = 'Sem preço na pesquisa ainda';
+    else subtitulo = `Teto ${textoTeto(tetoCentavos, produto.unidade)} · ${textoVariacao(resumo.variacao)}`;
     return (
       <CartaoItem
         titulo={`Referência da pesquisa · ${produto.rotulo}`}

@@ -16,20 +16,32 @@ O Pedro quer usar a pesquisa de preços como referência para o que é vendido n
 - Frutas e Outros também têm pesquisa: "devem ter sim por kg e o tipo do produto".
 - O vínculo anúncio ↔ produto "funcione por palavra chave na busca".
 - "decida o resto da melhor maneira": tudo abaixo que não está nesta seção é decisão minha (§3–§9).
+- Depois da primeira versão, as duas decisões que deixei em aberto (margem do teto e selo para produto
+  achado em outra categoria) também ficaram comigo: "Decida esses dois" (§3).
 
 ## 3. Teto (decisão minha)
 
-- **Teto = média do período mais recente com registro** do produto na pesquisa — o mesmo preço que a
-  lista de Preços já mostra (`resumoItem(...).mediaCentavos`).
+- **Teto = média do período mais recente com registro + 10% de margem** (`MARGEM_TETO_PERCENTUAL`,
+  arredondado ao centavo). A média é o preço que a lista de Preços já mostra
+  (`resumoItem(...).mediaCentavos`). Sem margem, metade de quem vende a preço justo ficaria "acima do
+  teto" por definição; um teto é o máximo razoável, não o preço típico. O cartão mostra o teto e, em
+  apoio, a média e a margem.
+- **Selo só para produto da própria categoria do anúncio.** Quando o título casa com um item de outra
+  pesquisa (ex.: "Milho verde" em Hortaliças cai no milho em grão), o cartão mostra o teto e o
+  gráfico, sem selo, com o aviso "Achado na pesquisa de {pesquisa}: confira se é o mesmo produto."
+  A categoria foi escolhida pelo vendedor; o casamento fora dela é menos certo, e um selo vermelho
+  errado acusa em público um vendedor honesto.
 - O teto **avisa, nunca bloqueia**. Bloquear travaria um animal de raça registrada (que vale mais) e,
   com poucos registros, um teto errado travaria um vendedor honesto. Além disso as regras do Firestore
   não conseguem calcular média de outra coleção: um bloqueio só existiria no app.
 - **Situação do anúncio em relação ao teto** (`situacaoTeto`), nesta ordem:
   1. sem preço na pesquisa → `sem-teto` (mostra "Sem preço na pesquisa ainda");
-  2. anúncio "A combinar" (preço 0) → `a-combinar` (mostra só o teto, sem selo);
-  3. unidade do anúncio preenchida e diferente da unidade do produto → `unidade-diferente` (mostra o
+  2. produto achado fora da categoria do anúncio → `outra-categoria` (mostra o teto e o aviso acima,
+     sem selo);
+  3. anúncio "A combinar" (preço 0) → `a-combinar` (mostra só o teto, sem selo);
+  4. unidade do anúncio preenchida e diferente da unidade do produto → `unidade-diferente` (mostra o
      teto e "O anúncio usa outra unidade.", sem selo);
-  4. preço > teto → `acima`, com o percentual acima (1 casa decimal); senão → `dentro`.
+  5. preço > teto → `acima`, com o percentual acima do teto (1 casa decimal); senão → `dentro`.
 - Unidade vazia no anúncio conta como a unidade do produto. Comparação de unidade: `normalizarTexto`,
   sem "s" final, com equivalências `quilo|kilo|quilograma|kgs → kg`, `cabeca|cab → cabeca`,
   `l|lt|litros → litro`, `pes → pe`, `un|und|unid → unidade`.
@@ -98,13 +110,14 @@ Os demais itens usam só o rótulo (ex.: "Jerimum", "Milho", "Doce de leite").
 ## 6. Onde aparece (decisão minha)
 
 1. **Detalhe do anúncio**: cartão "Preço de referência" logo abaixo do cartão principal, só quando o
-   título casa com um produto. Mostra a pesquisa (eyebrow), o produto, "Teto: R$ X / unidade", o selo
-   da §3, a variação (`textoVariacao`) e o gráfico `GraficoBarras` (últimos 8 períodos, "R$ / unidade").
+   título casa com um produto. Mostra a pesquisa (eyebrow), o produto, "Teto: R$ X / unidade", a linha
+   "Média da pesquisa R$ Y + 10%", o selo da §3 (ou o aviso de outra categoria), a variação
+   (`textoVariacao`) e o gráfico `GraficoBarras` (últimos 8 períodos, "R$ / unidade").
    Botão "Ver pesquisa" abre `DetalhePreco` do produto.
 2. **Formulário do anúncio**: abaixo do campo de preço, uma linha que acompanha o título, a categoria,
-   o preço e a unidade digitados: "Teto da pesquisa (Gado nelore): R$ 3.150,00 / cabeça"; acima do teto
-   a linha fica vermelha: "Acima do teto da pesquisa (Gado nelore): R$ 3.150,00 / cabeça". Não impede
-   salvar.
+   o preço e a unidade digitados: "Teto da pesquisa (Gado nelore): R$ 3.465,00 / cabeça" (média
+   R$ 3.150,00 + 10%); acima do teto, e só com produto da própria categoria, a linha fica vermelha:
+   "Acima do teto da pesquisa (Gado nelore): R$ 3.465,00 / cabeça". Não impede salvar.
 3. **Busca da Feira (Anúncios)**: quando o texto buscado casa com um produto (com a categoria do filtro,
    se houver), aparece acima da lista um cartão "Referência da pesquisa · {produto}" com o teto e a
    variação (ou "Sem preço na pesquisa ainda"). Tocar abre `DetalhePreco` (onde está o gráfico).
