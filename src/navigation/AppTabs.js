@@ -5,7 +5,9 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import BotaoCabecalho from '../components/BotaoCabecalho';
 import DockTabBar from '../components/DockTabBar';
 import Logo from '../components/Logo';
-import EmBreve from '../screens/EmBreve';
+import DetalheAnuncio from '../screens/feira/DetalheAnuncio';
+import ListaFeira from '../screens/feira/Feira';
+import FormAnuncio from '../screens/feira/FormAnuncio';
 import FormLancamento from '../screens/financeiro/FormLancamento';
 import ResumoFinanceiro from '../screens/financeiro/ResumoFinanceiro';
 import Painel from '../screens/inicio/Painel';
@@ -123,9 +125,13 @@ function FinanceiroStack() {
 function FeiraStack() {
   return (
     <Feira.Navigator screenOptions={opcoesPilha}>
-      <Feira.Screen name="Feira" component={EmBreve} options={{ title: 'Feira' }} />
-      <Feira.Screen name="DetalheAnuncio" component={EmBreve} options={{ title: 'Anúncio' }} />
-      <Feira.Screen name="FormAnuncio" component={EmBreve} options={{ title: 'Anúncio' }} />
+      <Feira.Screen name="Feira" component={ListaFeira} options={{ title: 'Feira' }} />
+      <Feira.Screen name="DetalheAnuncio" component={DetalheAnuncio} options={{ title: 'Anúncio' }} />
+      <Feira.Screen
+        name="FormAnuncio"
+        component={FormAnuncio}
+        options={({ route }) => ({ title: route.params?.id ? 'Editar anúncio' : 'Novo anúncio' })}
+      />
     </Feira.Navigator>
   );
 }

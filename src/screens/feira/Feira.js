@@ -1,0 +1,137 @@
+import { useMemo, useState } from 'react';
+import { FlatList, StyleSheet, View } from 'react-native';
+
+import BadgeStatus from '../../components/BadgeStatus';
+import BotaoFlutuante, { TAMANHO_BOTAO_FLUTUANTE } from '../../components/BotaoFlutuante';
+import Campo from '../../components/Campo';
+import CartaoItem from '../../components/CartaoItem';
+import Carregando from '../../components/Carregando';
+import Seletor from '../../components/Seletor';
+import Tela from '../../components/Tela';
+import Vazio from '../../components/Vazio';
+import { useAuth } from '../../contexts/AuthContext';
+import useColecao from '../../hooks/useColecao';
+import { cores, espaco } from '../../theme';
+import { TODAS } from '../../utils/animais';
+import {
+  ABA_MEUS,
+  ABA_TODOS,
+  ABAS_FEIRA,
+  FILTROS_CATEGORIA,
+  filtrarAnuncios,
+  subtituloAnuncio,
+} from '../../utils/anuncios';
+
+// Feira: "Todos" lê a vitrine pública (só orderBy + limit, sem where: não pede índice composto;
+// o filtro `ativo` é feito no app). "Meus" lê só os anúncios do usuário, inclusive os inativos.
+// Só a aba aberta mantém listener.
+export default function Feira({ navigation }) {
+  const { user } = useAuth();
+  const [aba, setAba] = useState(ABA_TODOS);
+  const [busca, setBusca] = useState('');
+  const [categoria, setCategoria] = useState(TODAS);
+
+  const todos = useColecao('anuncios', {
+    publica: true,
+    ordenarPor: ['criadoEm', 'desc'],
+    limite: 50,
+    ativo: aba === ABA_TODOS,
+  });
+  const meus = useColecao('anuncios', { ativo: aba === ABA_MEUS });
+  const { itens, carregando, erro } = aba === ABA_TODOS ? todos : meus;
+
+  const visiveis = useMemo(
+    () => filtrarAnuncios(itens, { aba, uid: user?.uid, busca, categoria }),
+    [itens, aba, user?.uid, busca, categoria],
+  );
+
+  const novoAnuncio = () => navigation.navigate('FormAnuncio');
+
+  function vazioDaAba() {
+    if (itens.length > 0) {
+      return <Vazio icone="search-outline" mensagem="Nenhum anúncio encontrado com esses filtros." />;
+    }
+    if (aba === ABA_MEUS) {
+      return (
+        <Vazio
+          icone="storefront-outline"
+          mensagem="Você ainda não tem anúncios. Anuncie sua produção para os vizinhos."
+          acao={{ titulo: 'Criar anúncio', aoPressionar: novoAnuncio }}
+        />
+      );
+    }
+    return (
+      <Vazio
+        icone="storefront-outline"
+        mensagem="Nenhum anúncio na Feira ainda. Seja o primeiro a anunciar."
+        acao={{ titulo: 'Criar anúncio', aoPressionar: novoAnuncio }}
+      />
+    );
+  }
+
+  function lista() {
+    if (carregando) return <Carregando />;
+    if (erro) return <Vazio icone="cloud-offline-outline" mensagem={erro} />;
+    return (
+      <FlatList
+        data={visiveis}
+        keyExtractor={(anuncio) => anuncio.id}
+        renderItem={({ item }) => (
+          <CartaoItem
+            titulo={item.titulo}
+            subtitulo={subtituloAnuncio(item)}
+            pendente={item.pendente}
+            direita={
+              item.ativo ? null : (
+                <View>
+                  <BadgeStatus texto="Inativo" cor={cores.textoTerciario} />
+                </View>
+              )
+            }
+            aoPressionar={() => navigation.navigate('DetalheAnuncio', { id: item.id })}
+          />
+        )}
+        ListEmptyComponent={vazioDaAba()}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.lista}
+      />
+    );
+  }
+
+  // Cabeçalho fora da FlatList: a lista troca por Carregando/Vazio sem perder a aba nem a busca.
+  return (
+    <View style={styles.raiz}>
+      <Tela rolavel={false}>
+        <Seletor opcoes={ABAS_FEIRA} valor={aba} aoMudar={setAba} />
+        <Campo
+          valor={busca}
+          aoMudar={setBusca}
+          placeholder="Buscar por título"
+          accessibilityLabel="Buscar por título"
+          autoCorrect={false}
+          returnKeyType="search"
+        />
+        <Seletor
+          rotulo="Categoria"
+          opcoes={FILTROS_CATEGORIA}
+          valor={categoria}
+          aoMudar={setCategoria}
+        />
+        {lista()}
+      </Tela>
+      <BotaoFlutuante rotulo="Criar anúncio" aoPressionar={novoAnuncio} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  raiz: {
+    flex: 1,
+  },
+  // Espaço no fim para o último anúncio não ficar embaixo do "+".
+  lista: {
+    flexGrow: 1,
+    paddingBottom: TAMANHO_BOTAO_FLUTUANTE + espaco.md,
+  },
+});
