@@ -1,7 +1,7 @@
-import { parseDecimal } from './numeros';
+import { parseDinheiro } from './numeros';
 
 export function paraCentavos(texto) {
-  const n = parseDecimal(texto);
+  const n = parseDinheiro(texto);
   if (n === null) return null;
   const centavos = Math.round(n * 100);
   return centavos > 0 ? centavos : null;

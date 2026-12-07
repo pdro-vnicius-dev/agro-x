@@ -1,7 +1,7 @@
 import { CATEGORIAS_ANUNCIO } from '../constantes';
 import { TODAS } from './animais';
 import { formatarMoeda } from './moeda';
-import { parseDecimal } from './numeros';
+import { parseDinheiro } from './numeros';
 import { normalizarTexto } from './texto';
 import { normalizarWhatsapp } from './whatsapp';
 
@@ -25,7 +25,7 @@ const textoOuNulo = (texto) => String(texto ?? '').trim() || null;
 // Texto inválido ou negativo → null. (paraCentavos, do Financeiro, rejeita 0 e não serve aqui.)
 export function precoParaCentavos(texto) {
   if (vazio(texto)) return 0;
-  const n = parseDecimal(String(texto));
+  const n = parseDinheiro(String(texto));
   if (n === null || n < 0) return null;
   return Math.round(n * 100);
 }

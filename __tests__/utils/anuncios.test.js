@@ -14,6 +14,12 @@ import {
 } from '../../src/utils/anuncios';
 
 describe('precoParaCentavos (R17)', () => {
+    test('ponto de milhar pt-BR', () => {
+      expect(precoParaCentavos('2.000')).toBe(200000);
+      expect(precoParaCentavos('1.234,56')).toBe(123456);
+      expect(precoParaCentavos('12.5')).toBe(1250);
+    });
+
   test('aceita 0 como 0 centavos', () => {
     expect(precoParaCentavos('0')).toBe(0);
     expect(precoParaCentavos('0,00')).toBe(0);
