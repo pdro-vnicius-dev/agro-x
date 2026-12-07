@@ -14,7 +14,7 @@ import Vazio from '../../components/Vazio';
 import { ESPECIES, SEXOS, STATUS_ANIMAL, TIPOS_MANEJO } from '../../constantes';
 import { useAuth } from '../../contexts/AuthContext';
 import useColecao, { useDocumento } from '../../hooks/useColecao';
-import { excluirEmCascata } from '../../services/firestore';
+import { excluirEmCascata, salvar } from '../../services/firestore';
 import { cores, espaco, fonte, tamanho, tipografia } from '../../theme';
 import { rotuloDe } from '../../utils/animais';
 import { formatarData, hojeISO } from '../../utils/datas';
@@ -78,6 +78,38 @@ export default function DetalheAnimal({ navigation, route }) {
       Alert.alert('Não foi possível excluir', mensagemErro(e)),
     );
     navigation.popTo('ListaAnimais');
+  }
+
+  function confirmarVenda() {
+    // Sem await (spec §8.4). O lançamento nasce pré-preenchido; o valor fica por conta do usuário.
+    const { promessa } = salvar('animais', { status: 'vendido' }, user.uid, id);
+    promessa.catch((e) => Alert.alert('Não foi possível marcar como vendido', mensagemErro(e)));
+    // `initial: false` mantém o Resumo Financeiro embaixo do formulário: ao salvar, goBack() cai nele.
+    navigation.navigate('FinanceiroTab', {
+      screen: 'FormLancamento',
+      initial: false,
+      params: {
+        preenchido: {
+          tipo: 'entrada',
+          categoria: 'Venda de animal',
+          origem: 'rebanho',
+          refId: id,
+          descricao: `Venda do animal ${animal.brinco}`,
+          data: hojeISO(),
+        },
+      },
+    });
+  }
+
+  function aoMarcarVendido() {
+    Alert.alert(
+      'Marcar como vendido?',
+      `O brinco ${animal.brinco} sai da lista de ativos e abrimos um lançamento de entrada para você registrar a venda.`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Marcar como vendido', onPress: confirmarVenda },
+      ],
+    );
   }
 
   function aoExcluir() {
@@ -194,6 +226,15 @@ export default function DetalheAnimal({ navigation, route }) {
         />
       </CartaoVidro>
 
+      {animal.status === 'ativo' ? (
+        <Botao
+          titulo="Marcar como vendido"
+          icone="cash-outline"
+          aoPressionar={aoMarcarVendido}
+          estilo={styles.vender}
+        />
+      ) : null}
+
       <View style={styles.acoes}>
         <Botao
           titulo="Editar"
@@ -279,6 +320,9 @@ const styles = StyleSheet.create({
   },
   ganho: {
     marginVertical: espaco.md,
+  },
+  vender: {
+    marginTop: espaco.md,
   },
   acoes: {
     flexDirection: 'row',
