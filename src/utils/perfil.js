@@ -24,3 +24,15 @@ export function prepararPerfil(dados = {}) {
   }
   return perfil;
 }
+
+// O que o formulário mudou em relação ao perfil carregado, já pronto para gravar (só esses
+// campos vão para o merge). Sem perfil carregado não há com o que comparar: devolve null, e a
+// tela não pode salvar — gravaria campos em branco por cima de dados que ela nunca leu.
+export function alteracoesPerfil(perfilCarregado, valores) {
+  if (!perfilCarregado) return null;
+  const alteracoes = {};
+  for (const [campo, valor] of Object.entries(prepararPerfil(valores))) {
+    if (valor !== (perfilCarregado[campo] ?? '')) alteracoes[campo] = valor;
+  }
+  return alteracoes;
+}
