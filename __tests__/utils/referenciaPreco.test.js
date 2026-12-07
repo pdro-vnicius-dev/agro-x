@@ -19,27 +19,23 @@ describe('palavrasDoTexto', () => {
 
 describe('encontrarProduto', () => {
   const achou = (pesquisa, item) => ({ pesquisa, item });
-  const r = (texto, categoria) => {
-    const m = encontrarProduto(texto, categoria);
-    return m && { pesquisa: m.pesquisa, item: m.item.valor };
-  };
   test('acha dentro da categoria', () => {
-    expect(r('Garrote nelore 18 meses', 'animais')).toEqual(achou('animais', 'gado-nelore'));
-    expect(r('Vaca leiteira parida', 'animais')).toEqual(achou('animais', 'vaca-de-leite'));
-    expect(r('Doce de leite caseiro', 'laticinios')).toEqual(achou('laticinios', 'doce-de-leite'));
-    expect(r('Leite de vaca', 'laticinios')).toEqual(achou('laticinios', 'leite'));
-    expect(r('Cebola roxa', 'hortalicas')).toEqual(achou('hortalicas', 'cebola-roxa'));
-    expect(r('Cebolas', 'hortalicas')).toEqual(achou('hortalicas', 'cebola-branca'));
-    expect(r('Mangas tommy', 'frutas')).toEqual(achou('frutas', 'manga'));
-    expect(r('Farinha de mandioca', 'outros')).toEqual(achou('outros', 'farinha-de-mandioca'));
+    expect(encontrarProduto('Garrote nelore 18 meses', 'animais')).toEqual(achou('animais', 'gado-nelore'));
+    expect(encontrarProduto('Vaca leiteira parida', 'animais')).toEqual(achou('animais', 'vaca-de-leite'));
+    expect(encontrarProduto('Doce de leite caseiro', 'laticinios')).toEqual(achou('laticinios', 'doce-de-leite'));
+    expect(encontrarProduto('Leite de vaca', 'laticinios')).toEqual(achou('laticinios', 'leite'));
+    expect(encontrarProduto('Cebola roxa', 'hortalicas')).toEqual(achou('hortalicas', 'cebola-roxa'));
+    expect(encontrarProduto('Cebolas', 'hortalicas')).toEqual(achou('hortalicas', 'cebola-branca'));
+    expect(encontrarProduto('Mangas tommy', 'frutas')).toEqual(achou('frutas', 'manga'));
+    expect(encontrarProduto('Farinha de mandioca', 'outros')).toEqual(achou('outros', 'farinha-de-mandioca'));
   });
   test('cai para todas as pesquisas quando nada casa na categoria', () => {
-    expect(r('Queijo de coalho', 'outros')).toEqual(achou('laticinios', 'queijo-coalho'));
-    expect(r('nelore')).toEqual(achou('animais', 'gado-nelore'));
-    expect(r('manga', 'todas')).toEqual(achou('frutas', 'manga'));
+    expect(encontrarProduto('Queijo de coalho', 'outros')).toEqual(achou('laticinios', 'queijo-coalho'));
+    expect(encontrarProduto('nelore')).toEqual(achou('animais', 'gado-nelore'));
+    expect(encontrarProduto('manga', 'todas')).toEqual(achou('frutas', 'manga'));
   });
   test('empate fica com o primeiro do catálogo', () => {
-    expect(r('Milho e arroz', 'graos')).toEqual(achou('graos', 'arroz'));
+    expect(encontrarProduto('Milho e arroz', 'graos')).toEqual(achou('graos', 'arroz'));
   });
   test('palavra inteira e sem casamento', () => {
     expect(encontrarProduto('Cajuína', 'outros')).toBeNull();
