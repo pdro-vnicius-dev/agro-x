@@ -8,7 +8,7 @@ import { deISO, formatarData, lerDataDigitada, paraISO } from '../utils/datas';
 import Campo, { ErroCampo, RotuloCampo, estilosCampo } from './Campo';
 
 // No navegador não há calendário nativo: a data é digitada como DD/MM/AAAA.
-function CampoDataWeb({ rotulo, valor, aoMudar, erro, opcional }) {
+function CampoDataWeb({ rotulo, valor, aoMudar, erro }) {
   const [texto, setTexto] = useState(valor ? formatarData(valor) : '');
   const [formatoInvalido, setFormatoInvalido] = useState(false);
 
@@ -20,16 +20,23 @@ function CampoDataWeb({ rotulo, valor, aoMudar, erro, opcional }) {
     setFormatoInvalido(false);
   }
 
+  // A data nunca fica com o valor antigo: texto vazio ou inválido devolve null ao formulário.
+  // setValorAnterior evita que a própria emissão do campo dispare o reset de "valor vindo de fora".
+  function emitir(novo) {
+    setValorAnterior(novo);
+    aoMudar(novo);
+  }
+
   function aoSair() {
     const digitado = texto.trim();
     if (!digitado) {
       setFormatoInvalido(false);
-      if (opcional) aoMudar(null);
+      emitir(null);
       return;
     }
     const iso = lerDataDigitada(digitado);
     setFormatoInvalido(!iso);
-    if (iso) aoMudar(iso);
+    emitir(iso ?? null);
   }
 
   return (
@@ -40,14 +47,14 @@ function CampoDataWeb({ rotulo, valor, aoMudar, erro, opcional }) {
       onBlur={aoSair}
       placeholder="DD/MM/AAAA"
       keyboardType="numbers-and-punctuation"
-      erro={erro || (formatoInvalido ? 'Use o formato DD/MM/AAAA' : undefined)}
+      erro={formatoInvalido ? 'Use o formato DD/MM/AAAA' : erro}
     />
   );
 }
 
 // Campo de data (Android-first): abre o calendário nativo e devolve 'AAAA-MM-DD' (ou null ao limpar).
 export default function CampoData(props) {
-  if (Platform.OS === 'web') return <CampoDataWeb opcional={false} {...props} />;
+  if (Platform.OS === 'web') return <CampoDataWeb {...props} />;
   return <CampoDataNativo {...props} />;
 }
 
