@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 
 // Estado de formulário simples: valores por campo + erros por campo.
 // mudar('campo') devolve o aoMudar do Campo e apaga o erro daquele campo ao digitar.
+// definir(valores | (atuais) => valores) troca vários campos de uma vez (ex.: trocar o tipo).
 export default function useFormulario(valoresIniciais) {
   const [valores, setValores] = useState(valoresIniciais);
   const [erros, setErros] = useState({});
@@ -14,5 +15,5 @@ export default function useFormulario(valoresIniciais) {
     [],
   );
 
-  return { valores, erros, setErros, mudar };
+  return { valores, erros, setErros, mudar, definir: setValores };
 }
