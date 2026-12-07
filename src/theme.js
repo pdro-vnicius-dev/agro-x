@@ -105,7 +105,15 @@ export const fonte = {
   bold: 'Inter_700Bold',
 };
 
-export const tamanho = { legenda: 10, eyebrow: 11, pequeno: 13, normal: 15, titulo: 22, kpi: 20 };
+export const tamanho = {
+  legenda: 10,
+  eyebrow: 11,
+  pequeno: 13,
+  normal: 15,
+  cabecalho: 17,
+  titulo: 22,
+  kpi: 20,
+};
 
 // Ao pressionar: botões encolhem 0.97 (spec); cartões grandes 0.98 para não "pular".
 export const escalaPressionado = { botao: 0.97, cartao: 0.98 };
