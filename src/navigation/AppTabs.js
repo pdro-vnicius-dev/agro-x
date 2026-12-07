@@ -15,6 +15,10 @@ import FormAnimal from '../screens/rebanho/FormAnimal';
 import FormManejo from '../screens/rebanho/FormManejo';
 import FormPesagem from '../screens/rebanho/FormPesagem';
 import ListaAnimais from '../screens/rebanho/ListaAnimais';
+import DetalhePlantio from '../screens/roca/DetalhePlantio';
+import FormAtividade from '../screens/roca/FormAtividade';
+import FormPlantio from '../screens/roca/FormPlantio';
+import ListaPlantios from '../screens/roca/ListaPlantios';
 import { opcoesPilha } from './opcoesPilha';
 
 // Rotas e params: "Contratos compartilhados" do plano (nomes exatos). Telas que ainda não
@@ -83,10 +87,18 @@ function RebanhoStack() {
 function RocaStack() {
   return (
     <Roca.Navigator screenOptions={opcoesPilha}>
-      <Roca.Screen name="ListaPlantios" component={EmBreve} options={{ title: 'Roça' }} />
-      <Roca.Screen name="DetalhePlantio" component={EmBreve} options={{ title: 'Plantio' }} />
-      <Roca.Screen name="FormPlantio" component={EmBreve} options={{ title: 'Plantio' }} />
-      <Roca.Screen name="FormAtividade" component={EmBreve} options={{ title: 'Atividade' }} />
+      <Roca.Screen name="ListaPlantios" component={ListaPlantios} options={{ title: 'Roça' }} />
+      <Roca.Screen name="DetalhePlantio" component={DetalhePlantio} options={{ title: 'Plantio' }} />
+      <Roca.Screen
+        name="FormPlantio"
+        component={FormPlantio}
+        options={({ route }) => ({ title: route.params?.id ? 'Editar plantio' : 'Novo plantio' })}
+      />
+      <Roca.Screen
+        name="FormAtividade"
+        component={FormAtividade}
+        options={({ route }) => ({ title: route.params?.id ? 'Editar atividade' : 'Nova atividade' })}
+      />
     </Roca.Navigator>
   );
 }
