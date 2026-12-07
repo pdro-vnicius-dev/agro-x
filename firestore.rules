@@ -19,7 +19,7 @@ service cloud.firestore {
       allow get, delete: if logado() && (resource == null || dono());
       allow list: if dono();
       allow create: if criaComoDono() && novo().brinco is string && novo().status in ['ativo','vendido','morto'];
-      allow update: if mantemDono() && novo().status in ['ativo','vendido','morto'];
+      allow update: if mantemDono() && novo().brinco is string && novo().status in ['ativo','vendido','morto'];
     }
     match /fotosAnimais/{id} {
       allow get, delete: if logado() && (resource == null || dono());
