@@ -82,6 +82,8 @@ O EAS Build compila o app na nuvem da Expo. Use sempre `npx eas-cli@latest` (nã
    npx eas-cli@latest env:create --name EXPO_PUBLIC_FIREBASE_APP_ID --value <valor> --environment preview --visibility plaintext
    ```
 
+   Para gerar o build do perfil `production` mais tarde, crie as mesmas 6 variáveis com `--environment production`.
+
    Esses valores são públicos por natureza (vão dentro do app); quem protege os dados são as regras do passo 2.
 4. Confira:
 
