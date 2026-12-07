@@ -34,11 +34,13 @@ function docFalso(id, dados, pendente = false) {
 }
 
 function SondaColecao({ colecao, opcoes }) {
+  // eslint-disable-next-line react-hooks/globals -- sonda de teste: captura o retorno do hook
   resultado = useColecao(colecao, opcoes);
   return null;
 }
 
 function SondaDocumento({ colecao, id, opcoes }) {
+  // eslint-disable-next-line react-hooks/globals -- sonda de teste: captura o retorno do hook
   resultado = useDocumento(colecao, id, opcoes);
   return null;
 }
