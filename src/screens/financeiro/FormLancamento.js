@@ -32,9 +32,15 @@ const TIPOS = [
 
 // Registro (sem id) e edição (com id) de lançamento. Params: { id?, preenchido? }, onde
 // `preenchido` = { tipo, categoria, origem, refId, descricao, data, valorCentavos? } (ex.: venda de animal).
+const PRONTO_NOVO = { pronto: true, lancamento: null, erro: null };
+
 export default function FormLancamento({ navigation, route }) {
   const { id, preenchido } = route.params ?? {};
-  const [carga, setCarga] = useState({ pronto: !id, lancamento: null, erro: null });
+  // A carga guarda de qual id ela é: o React Navigation reaproveita a rota em foco e troca os
+  // params (ex.: edição de L aberta e chega uma venda { preenchido } sem id). Sem id, o
+  // formulário é sempre o "novo" (carga vazia) e nunca o lançamento carregado antes.
+  const [lida, setLida] = useState({ id: null, pronto: false, lancamento: null, erro: null });
+  const carga = !id ? PRONTO_NOVO : lida.id === id ? lida : { pronto: false };
 
   // Edição: lê o lançamento uma vez; o formulário só nasce com os dados salvos.
   useEffect(() => {
@@ -42,10 +48,10 @@ export default function FormLancamento({ navigation, route }) {
     let vivo = true;
     buscarDoc('lancamentos', id)
       .then((lancamento) => {
-        if (vivo) setCarga({ pronto: true, lancamento, erro: null });
+        if (vivo) setLida({ id, pronto: true, lancamento, erro: null });
       })
       .catch((e) => {
-        if (vivo) setCarga({ pronto: true, lancamento: null, erro: mensagemErro(e) });
+        if (vivo) setLida({ id, pronto: true, lancamento: null, erro: mensagemErro(e) });
       });
     return () => {
       vivo = false;
@@ -70,7 +76,12 @@ export default function FormLancamento({ navigation, route }) {
     );
   }
   return (
-    <FormularioLancamento lancamento={carga.lancamento} preenchido={preenchido} navigation={navigation} />
+    <FormularioLancamento
+      key={id ?? 'novo'}
+      lancamento={carga.lancamento}
+      preenchido={preenchido}
+      navigation={navigation}
+    />
   );
 }
 
