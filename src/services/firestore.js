@@ -60,8 +60,10 @@ export function excluir(colecao, id) {
 
 // Apaga o documento, os filhos dele e documentos extras num único writeBatch (spec §8.5).
 // filhos: [{ colecao, campo }] — busca where(campo == id) E where(uid == uid) (as regras recusam
-// consulta sem o filtro de dono). docsExtras: caminhos 'colecao/id' que existem com certeza
-// (apagar documento inexistente é recusado pelas regras e derruba o lote inteiro).
+// consulta sem o filtro de dono). docsExtras: caminhos 'colecao/id' de documentos que talvez
+// existam (ex.: a foto, só incluída quando `temFoto`). Desde a R12 as regras aceitam apagar
+// documento inexistente (resource == null) para quem está logado, então um extra ausente não
+// derruba mais o lote.
 export async function excluirEmCascata(colecao, id, uid, filhos = [], docsExtras = []) {
   const resultados = await Promise.all(
     filhos.map((filho) =>
