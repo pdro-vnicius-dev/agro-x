@@ -6,6 +6,11 @@ service cloud.firestore {
     function criaComoDono() { return logado() && request.resource.data.uid == request.auth.uid; }
     function mantemDono() { return dono() && request.resource.data.uid == resource.data.uid; }
     function novo() { return request.resource.data; }
+    function precoValido() {
+      return novo().precoCentavos is int && novo().precoCentavos > 0
+        && novo().pesquisa in ['animais','hortalicas','graos','laticinios']
+        && novo().item is string && novo().data is string;
+    }
 
     // get/delete aceitam documento inexistente (resource == null): um listener de documento
     // unico nao pode levar permission-denied quando o animal foi criado offline e o servidor
@@ -61,6 +66,12 @@ service cloud.firestore {
       allow read: if logado();
       allow create: if criaComoDono() && novo().precoCentavos is int && novo().precoCentavos >= 0;
       allow update: if mantemDono() && novo().precoCentavos is int && novo().precoCentavos >= 0;
+      allow delete: if logado() && (resource == null || dono());
+    }
+    match /precos/{id} {
+      allow read: if logado();
+      allow create: if criaComoDono() && precoValido();
+      allow update: if mantemDono() && precoValido();
       allow delete: if logado() && (resource == null || dono());
     }
   }
