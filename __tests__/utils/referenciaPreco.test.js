@@ -1,0 +1,81 @@
+import {
+  palavrasDoTexto,
+  encontrarProduto,
+  situacaoTeto,
+  textoTeto,
+  textoSituacao,
+} from '../../src/utils/referenciaPreco';
+
+describe('palavrasDoTexto', () => {
+  test('separa, normaliza e tira o s final', () => {
+    expect(palavrasDoTexto('Mangas Tommy, 20kg!')).toEqual(['manga', 'tommy', '20kg']);
+    expect(palavrasDoTexto('Feijão-de-corda')).toEqual(['feijao', 'de', 'corda']);
+  });
+  test('palavra curta não perde nada; vazio dá lista vazia', () => {
+    expect(palavrasDoTexto('mel')).toEqual(['mel']);
+    expect(palavrasDoTexto('')).toEqual([]);
+  });
+});
+
+describe('encontrarProduto', () => {
+  const achou = (pesquisa, item) => ({ pesquisa, item });
+  const r = (texto, categoria) => {
+    const m = encontrarProduto(texto, categoria);
+    return m && { pesquisa: m.pesquisa, item: m.item.valor };
+  };
+  test('acha dentro da categoria', () => {
+    expect(r('Garrote nelore 18 meses', 'animais')).toEqual(achou('animais', 'gado-nelore'));
+    expect(r('Vaca leiteira parida', 'animais')).toEqual(achou('animais', 'vaca-de-leite'));
+    expect(r('Doce de leite caseiro', 'laticinios')).toEqual(achou('laticinios', 'doce-de-leite'));
+    expect(r('Leite de vaca', 'laticinios')).toEqual(achou('laticinios', 'leite'));
+    expect(r('Cebola roxa', 'hortalicas')).toEqual(achou('hortalicas', 'cebola-roxa'));
+    expect(r('Cebolas', 'hortalicas')).toEqual(achou('hortalicas', 'cebola-branca'));
+    expect(r('Mangas tommy', 'frutas')).toEqual(achou('frutas', 'manga'));
+    expect(r('Farinha de mandioca', 'outros')).toEqual(achou('outros', 'farinha-de-mandioca'));
+  });
+  test('cai para todas as pesquisas quando nada casa na categoria', () => {
+    expect(r('Queijo de coalho', 'outros')).toEqual(achou('laticinios', 'queijo-coalho'));
+    expect(r('nelore')).toEqual(achou('animais', 'gado-nelore'));
+    expect(r('manga', 'todas')).toEqual(achou('frutas', 'manga'));
+  });
+  test('empate fica com o primeiro do catálogo', () => {
+    expect(r('Milho e arroz', 'graos')).toEqual(achou('graos', 'arroz'));
+  });
+  test('palavra inteira e sem casamento', () => {
+    expect(encontrarProduto('Cajuína', 'outros')).toBeNull();
+    expect(encontrarProduto('Mangaba')).toBeNull();
+    expect(encontrarProduto('Trator usado', 'outros')).toBeNull();
+    expect(encontrarProduto('', 'animais')).toBeNull();
+  });
+});
+
+describe('situacaoTeto', () => {
+  const teto = { tetoCentavos: 315000, unidadeItem: 'cabeça' };
+  test('sem teto, a combinar e unidade diferente', () => {
+    expect(situacaoTeto({ precoCentavos: 320000, unidade: '' }, { tetoCentavos: null, unidadeItem: 'cabeça' })).toEqual({ tipo: 'sem-teto' });
+    expect(situacaoTeto({ precoCentavos: 0, unidade: '' }, teto)).toEqual({ tipo: 'a-combinar' });
+    expect(situacaoTeto({ precoCentavos: 320000, unidade: 'kg' }, teto)).toEqual({ tipo: 'unidade-diferente' });
+  });
+  test('acima e dentro', () => {
+    expect(situacaoTeto({ precoCentavos: 320000, unidade: '' }, teto)).toEqual({ tipo: 'acima', percentual: 1.6 });
+    expect(situacaoTeto({ precoCentavos: 300000, unidade: 'Cabeças' }, teto)).toEqual({ tipo: 'dentro' });
+    expect(situacaoTeto({ precoCentavos: 315000, unidade: 'cabeça' }, teto)).toEqual({ tipo: 'dentro' });
+  });
+  test('equivalência de unidades', () => {
+    expect(situacaoTeto({ precoCentavos: 500, unidade: 'quilo' }, { tetoCentavos: 400, unidadeItem: 'kg' })).toEqual({ tipo: 'acima', percentual: 25 });
+  });
+});
+
+describe('textos', () => {
+  test('textoTeto', () => {
+    expect(textoTeto(315000, 'cabeça')).toBe('R$ 3.150,00 / cabeça');
+  });
+  test('textoSituacao', () => {
+    expect(textoSituacao({ tipo: 'acima', percentual: 1.6 })).toBe('Acima do teto · +1,6%');
+    expect(textoSituacao({ tipo: 'acima', percentual: 25 })).toBe('Acima do teto · +25,0%');
+    expect(textoSituacao({ tipo: 'dentro' })).toBe('Dentro do teto');
+    expect(textoSituacao({ tipo: 'a-combinar' })).toBeNull();
+    expect(textoSituacao({ tipo: 'sem-teto' })).toBeNull();
+    expect(textoSituacao({ tipo: 'unidade-diferente' })).toBeNull();
+  });
+});
