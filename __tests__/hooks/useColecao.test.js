@@ -185,3 +185,37 @@ describe('useDocumento', () => {
     expect(resultado.carregando).toBe(true);
   });
 });
+
+describe('useColecao: opções inválidas', () => {
+  // Sonda que deixa o erro de render escapar para o teste.
+  async function renderizarComErro(elemento) {
+    const erros = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      await expect(renderizar(elemento)).rejects.toThrow();
+    } finally {
+      erros.mockRestore();
+    }
+  }
+
+  test('ordenarPor sem publica lança mesmo sem usuário', async () => {
+    useAuth.mockReturnValue({ user: null });
+    await renderizarComErro(
+      <SondaColecao colecao="animais" opcoes={{ ordenarPor: ['brinco', 'asc'] }} />,
+    );
+  });
+
+  test('ordenarPor sem publica lança mesmo com ativo false', async () => {
+    await renderizarComErro(
+      <SondaColecao colecao="animais" opcoes={{ ordenarPor: ['brinco', 'asc'], ativo: false }} />,
+    );
+  });
+
+  test('filtro com valor undefined lança mesmo com ativo false', async () => {
+    await renderizarComErro(
+      <SondaColecao
+        colecao="manejos"
+        opcoes={{ filtros: [['animalId', '==', undefined]], ativo: false }}
+      />,
+    );
+  });
+});

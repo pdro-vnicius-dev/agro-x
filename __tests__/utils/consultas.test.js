@@ -59,3 +59,24 @@ describe('montarRestricoes', () => {
     expect(() => montarRestricoes({})).toThrow(/uid/);
   });
 });
+
+describe('montarRestricoes: valores de filtro inválidos', () => {
+  test('valor undefined lança erro (JSON.stringify o viraria null e a consulta voltaria vazia)', () => {
+    expect(() => montarRestricoes({ uid: 'u1', filtros: [['animalId', '==', undefined]] })).toThrow(
+      /animalId/,
+    );
+  });
+
+  test('null, false e 0 continuam válidos', () => {
+    expect(
+      montarRestricoes({
+        uid: 'u1',
+        filtros: [
+          ['a', '==', null],
+          ['b', '==', false],
+          ['c', '==', 0],
+        ],
+      }),
+    ).toHaveLength(4);
+  });
+});

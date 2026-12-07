@@ -13,9 +13,12 @@ import {
 } from 'firebase/firestore';
 
 import { db } from '../config/firebase';
+import { semChavesReservadas } from '../utils/dadosFirestore';
 
 // CRUD genérico de todas as coleções (spec §7 e §8). Todo documento leva `uid`, `criadoEm` e
-// `atualizadoEm`; o `uid` só é gravado na criação e nunca muda.
+// `atualizadoEm`; o `uid` só é gravado na criação e nunca muda: `salvar` e `salvarComId` descartam de `dados`
+// as chaves reservadas (id, pendente, uid, criadoEm, atualizadoEm), então um item da lista
+// pode ser salvo de volta sem risco.
 
 // Cria (sem `id`) ou atualiza (com `id`) e devolve na hora, sem esperar o servidor (spec §8.4):
 // o id nasce no aparelho, então funciona offline e a foto pode usar o mesmo id em seguida.
@@ -25,7 +28,7 @@ import { db } from '../config/firebase';
 export function salvar(colecao, dados, uid, id) {
   if (id) {
     const promessa = updateDoc(doc(db, colecao, id), {
-      ...dados,
+      ...semChavesReservadas(dados),
       atualizadoEm: serverTimestamp(),
     });
     return { id, promessa };
@@ -33,7 +36,7 @@ export function salvar(colecao, dados, uid, id) {
 
   const ref = doc(collection(db, colecao));
   const promessa = setDoc(ref, {
-    ...dados,
+    ...semChavesReservadas(dados),
     uid,
     criadoEm: serverTimestamp(),
     atualizadoEm: serverTimestamp(),
@@ -44,7 +47,7 @@ export function salvar(colecao, dados, uid, id) {
 // Grava com id escolhido por quem chama (ex.: fotosAnimais/{animalId}).
 export function salvarComId(colecao, id, dados, uid) {
   return setDoc(doc(db, colecao, id), {
-    ...dados,
+    ...semChavesReservadas(dados),
     uid,
     criadoEm: serverTimestamp(),
     atualizadoEm: serverTimestamp(),
