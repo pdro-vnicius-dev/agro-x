@@ -5,6 +5,8 @@
 // Regras (spec §8.1 e §8.2):
 // - consulta privada sempre tem where('uid','==',uid) — sem uid, nem monta;
 // - ordenarPor só em consulta pública: orderBy junto do filtro de uid exigiria índice composto.
+// - nenhum valor de filtro pode ser undefined (JSON.stringify o viraria null).
+
 // Confere as opções que não dependem de usuário. O hook chama antes de decidir se assina, para o
 // erro de programação aparecer mesmo sem usuário ou com `ativo: false`.
 export function validarOpcoes({ filtros = [], publica = false, ordenarPor = null }) {
