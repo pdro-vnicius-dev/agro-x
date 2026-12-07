@@ -61,6 +61,9 @@ describe('situacaoTeto', () => {
     expect(situacaoTeto({ precoCentavos: 300000, unidade: 'Cabeças' }, teto)).toEqual({ tipo: 'dentro' });
     expect(situacaoTeto({ precoCentavos: 315000, unidade: 'cabeça' }, teto)).toEqual({ tipo: 'dentro' });
   });
+  test('acima por menos de 0,05% não vira selo +0,0%', () => {
+    expect(situacaoTeto({ precoCentavos: 315050, unidade: '' }, teto)).toEqual({ tipo: 'dentro' });
+  });
   test('equivalência de unidades', () => {
     expect(situacaoTeto({ precoCentavos: 500, unidade: 'quilo' }, { tetoCentavos: 400, unidadeItem: 'kg' })).toEqual({ tipo: 'acima', percentual: 25 });
   });

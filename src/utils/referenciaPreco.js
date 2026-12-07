@@ -76,7 +76,10 @@ export function situacaoTeto({ precoCentavos, unidade }, { tetoCentavos, unidade
     return { tipo: 'unidade-diferente' };
   }
   if (precoCentavos <= tetoCentavos) return { tipo: 'dentro' };
-  return { tipo: 'acima', percentual: Math.round(((precoCentavos - tetoCentavos) / tetoCentavos) * 1000) / 10 };
+  const percentual = Math.round(((precoCentavos - tetoCentavos) / tetoCentavos) * 1000) / 10;
+  // Acima por menos de 0,05% arredondaria para "+0,0%": nesse caso não há selo vermelho.
+  if (percentual <= 0) return { tipo: 'dentro' };
+  return { tipo: 'acima', percentual };
 }
 
 export function textoTeto(tetoCentavos, unidadeItem) {
