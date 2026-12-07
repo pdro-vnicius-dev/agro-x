@@ -92,9 +92,35 @@ describe('textoVariacao', () => {
 });
 
 describe('variacaoPreco', () => {
+  const periodo = (chave, rotulo, mediaCentavos) => ({ chave, rotulo, mediaCentavos, quantidade: 1 });
   test('sem médias ou com uma só: null', () => {
     expect(variacaoPreco([])).toBeNull();
     expect(variacaoPreco([{ chave: '2026-12', rotulo: 'dez/26', mediaCentavos: 100, quantidade: 1 }])).toBeNull();
+  });
+  test('semanal: compara com a semana imediatamente anterior, 1 casa decimal', () => {
+    const medias = [
+      periodo('2026-11-23', '23/11', 310000),
+      periodo('2026-11-30', '30/11', 320000),
+      periodo('2026-12-07', '07/12', 315000),
+    ];
+    expect(variacaoPreco(medias)).toEqual({ percentual: -1.6, rotuloAnterior: '30/11' });
+  });
+  test('mensal: compara com o mês anterior, inclusive na virada do ano', () => {
+    expect(variacaoPreco([periodo('2026-11', 'nov/26', 400), periodo('2026-12', 'dez/26', 450)]))
+      .toEqual({ percentual: 12.5, rotuloAnterior: 'nov/26' });
+    expect(variacaoPreco([periodo('2025-12', 'dez/25', 400), periodo('2026-01', 'jan/26', 300)]))
+      .toEqual({ percentual: -25, rotuloAnterior: 'dez/25' });
+  });
+  test('período anterior sem registro: null, nunca compara com um mais antigo', () => {
+    expect(variacaoPreco([periodo('2026-11-23', '23/11', 300000), periodo('2026-12-07', '07/12', 315000)])).toBeNull();
+    expect(variacaoPreco([periodo('2026-10', 'out/26', 400), periodo('2026-12', 'dez/26', 450)])).toBeNull();
+  });
+  test('preço igual: 0 (sem zero negativo); arredonda antes do limite de estável', () => {
+    expect(variacaoPreco([periodo('2026-11', 'nov/26', 380), periodo('2026-12', 'dez/26', 380)]))
+      .toEqual({ percentual: 0, rotuloAnterior: 'nov/26' });
+    // 0,96% → 1,0 (a tela mostra "↑ 1,0%", não "estável").
+    expect(variacaoPreco([periodo('2026-11', 'nov/26', 10000), periodo('2026-12', 'dez/26', 10096)]))
+      .toEqual({ percentual: 1, rotuloAnterior: 'nov/26' });
   });
 });
 
@@ -108,10 +134,11 @@ describe('resumoItem', () => {
     });
   });
   test('período mais recente', () => {
-    expect(resumoItem(TRES, 'semanal')).toMatchObject({
+    expect(resumoItem(TRES, 'semanal')).toEqual({
       mediaCentavos: 310000,
       rotuloPeriodo: '30/11',
       quantidade: 2,
+      variacao: { percentual: 0, rotuloAnterior: '23/11' },
     });
   });
 });
