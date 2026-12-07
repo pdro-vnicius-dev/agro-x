@@ -1,20 +1,27 @@
+import { useMemo } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 
+import BadgeAlerta from '../../components/BadgeAlerta';
 import BadgeStatus from '../../components/BadgeStatus';
 import Botao from '../../components/Botao';
 import Carregando from '../../components/Carregando';
+import CartaoItem from '../../components/CartaoItem';
 import CartaoVidro from '../../components/CartaoVidro';
 import Eyebrow from '../../components/Eyebrow';
+import GraficoBarras from '../../components/GraficoBarras';
 import Tela from '../../components/Tela';
 import Vazio from '../../components/Vazio';
-import { ESPECIES, SEXOS, STATUS_ANIMAL } from '../../constantes';
+import { ESPECIES, SEXOS, STATUS_ANIMAL, TIPOS_MANEJO } from '../../constantes';
 import { useAuth } from '../../contexts/AuthContext';
-import { useDocumento } from '../../hooks/useColecao';
+import useColecao, { useDocumento } from '../../hooks/useColecao';
 import { excluirEmCascata } from '../../services/firestore';
 import { cores, espaco, fonte, tamanho, tipografia } from '../../theme';
 import { rotuloDe } from '../../utils/animais';
-import { formatarData } from '../../utils/datas';
+import { formatarData, hojeISO } from '../../utils/datas';
 import { mensagemErro } from '../../utils/errosFirebase';
+import { manejoAtrasado } from '../../utils/manejos';
+import { ordenarPorData } from '../../utils/painel';
+import { dadosGraficoPeso, formatarPeso, textoGanhoMedio } from '../../utils/pesagens';
 import MiniaturaAnimal from './MiniaturaAnimal';
 
 // Excluir o animal leva junto os manejos e pesagens dele (spec §8.5).
@@ -36,6 +43,15 @@ export default function DetalheAnimal({ navigation, route }) {
   const { dado: animal, carregando, erro } = useDocumento('animais', id);
   // Só lê a foto se ela existe: ler documento inexistente é recusado pelas regras.
   const { dado: foto } = useDocumento('fotosAnimais', id, { ativo: animal?.temFoto === true });
+  // Estes listeners ficam abertos enquanto a tela existe: sem internet, a exclusão em cascata só
+  // acha os filhos que já estão no cache local (spec §8.5).
+  const filtroAnimal = { filtros: [['animalId', '==', id]] };
+  const { itens: manejos } = useColecao('manejos', filtroAnimal);
+  const { itens: pesagens } = useColecao('pesagens', filtroAnimal);
+  const manejosRecentes = useMemo(() => ordenarPorData(manejos, 'data', true), [manejos]);
+  const pesagensRecentes = useMemo(() => ordenarPorData(pesagens, 'data', true), [pesagens]);
+  const dadosGrafico = useMemo(() => dadosGraficoPeso(pesagens), [pesagens]);
+  const hoje = hojeISO();
 
   if (carregando) {
     return (
@@ -117,6 +133,67 @@ export default function DetalheAnimal({ navigation, route }) {
         ) : null}
       </CartaoVidro>
 
+      <CartaoVidro estilo={styles.secao}>
+        <Eyebrow>Manejos</Eyebrow>
+        <View style={styles.lista}>
+          {manejosRecentes.length === 0 ? (
+            <Text style={tipografia.apoio}>Nenhum manejo registrado.</Text>
+          ) : (
+            manejosRecentes.map((m) => (
+              <CartaoItem
+                key={m.id}
+                titulo={`${rotuloDe(TIPOS_MANEJO, m.tipo)} · ${m.produto}`}
+                subtitulo={
+                  m.proximaData
+                    ? `${formatarData(m.data)} · próxima em ${formatarData(m.proximaData)}`
+                    : formatarData(m.data)
+                }
+                direita={
+                  manejoAtrasado(m, manejos, animal, hoje) ? (
+                    <BadgeAlerta quantidade={1} tipo="atrasado" />
+                  ) : null
+                }
+                pendente={m.pendente}
+                aoPressionar={() => navigation.navigate('FormManejo', { animalId: id, id: m.id })}
+              />
+            ))
+          )}
+        </View>
+        <Botao
+          titulo="+ Manejo"
+          variante="secundario"
+          aoPressionar={() => navigation.navigate('FormManejo', { animalId: id })}
+        />
+      </CartaoVidro>
+
+      <CartaoVidro estilo={styles.secao}>
+        <Eyebrow>Pesagens</Eyebrow>
+        <View style={styles.lista}>
+          {pesagensRecentes.length === 0 ? (
+            <Text style={tipografia.apoio}>Nenhuma pesagem registrada.</Text>
+          ) : (
+            <>
+              <GraficoBarras dados={dadosGrafico} unidade="kg" />
+              <Text style={[tipografia.corpo, styles.ganho]}>{textoGanhoMedio(pesagens)}</Text>
+              {pesagensRecentes.map((p) => (
+                <CartaoItem
+                  key={p.id}
+                  titulo={formatarPeso(p.pesoKg)}
+                  subtitulo={formatarData(p.data)}
+                  pendente={p.pendente}
+                  aoPressionar={() => navigation.navigate('FormPesagem', { animalId: id, id: p.id })}
+                />
+              ))}
+            </>
+          )}
+        </View>
+        <Botao
+          titulo="+ Pesagem"
+          variante="secundario"
+          aoPressionar={() => navigation.navigate('FormPesagem', { animalId: id })}
+        />
+      </CartaoVidro>
+
       <View style={styles.acoes}>
         <Botao
           titulo="Editar"
@@ -193,6 +270,15 @@ const styles = StyleSheet.create({
   },
   textoObs: {
     marginTop: espaco.xs,
+  },
+  secao: {
+    marginTop: espaco.md,
+  },
+  lista: {
+    marginVertical: espaco.md,
+  },
+  ganho: {
+    marginVertical: espaco.md,
   },
   acoes: {
     flexDirection: 'row',
