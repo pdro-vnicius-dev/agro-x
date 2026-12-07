@@ -50,7 +50,7 @@ export function encontrarProduto(texto, categoria = null) {
         melhor = { pesquisa: pesquisa.valor, item: achado.item, pontos: achado.pontos };
       }
     }
-    if (melhor) return { pesquisa: melhor.pesquisa, item: melhor.item };
+    if (melhor) return { pesquisa: melhor.pesquisa, item: melhor.item.valor };
   }
   return null;
 }
