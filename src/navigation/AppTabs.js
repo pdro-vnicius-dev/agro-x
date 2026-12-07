@@ -6,6 +6,8 @@ import BotaoCabecalho from '../components/BotaoCabecalho';
 import DockTabBar from '../components/DockTabBar';
 import Logo from '../components/Logo';
 import EmBreve from '../screens/EmBreve';
+import FormLancamento from '../screens/financeiro/FormLancamento';
+import ResumoFinanceiro from '../screens/financeiro/ResumoFinanceiro';
 import Painel from '../screens/inicio/Painel';
 import Perfil from '../screens/inicio/Perfil';
 import DetalheAnimal from '../screens/rebanho/DetalheAnimal';
@@ -94,12 +96,12 @@ function FinanceiroStack() {
     <Financeiro.Navigator screenOptions={opcoesPilha}>
       <Financeiro.Screen
         name="ResumoFinanceiro"
-        component={EmBreve}
+        component={ResumoFinanceiro}
         options={{ title: 'Financeiro' }}
       />
       <Financeiro.Screen
         name="FormLancamento"
-        component={EmBreve}
+        component={FormLancamento}
         options={{ title: 'Lançamento' }}
       />
     </Financeiro.Navigator>

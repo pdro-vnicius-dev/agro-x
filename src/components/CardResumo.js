@@ -5,8 +5,16 @@ import { comOpacidade, cores, espaco, fonte, tamanho } from '../theme';
 import CartaoVidro from './CartaoVidro';
 
 // Resumo do Painel/Financeiro: ícone em bolha colorida, título e valor.
-// A cor fica só no ícone (vermelho pontual); o valor permanece em texto primário.
-export default function CardResumo({ titulo, valor, icone, cor = cores.verde, aoPressionar, estilo }) {
+// A cor fica no ícone; o valor permanece em texto primário, salvo `corValor` (texto pontual, ex.: saídas).
+export default function CardResumo({
+  titulo,
+  valor,
+  icone,
+  cor = cores.verde,
+  corValor = cores.texto,
+  aoPressionar,
+  estilo,
+}) {
   return (
     <CartaoVidro aoPressionar={aoPressionar} estilo={[styles.cartao, estilo]}>
       <View style={styles.linha}>
@@ -17,7 +25,7 @@ export default function CardResumo({ titulo, valor, icone, cor = cores.verde, ao
           <Text style={styles.titulo} numberOfLines={2}>
             {titulo}
           </Text>
-          <Text style={styles.valor} numberOfLines={1} adjustsFontSizeToFit>
+          <Text style={[styles.valor, { color: corValor }]} numberOfLines={1} adjustsFontSizeToFit>
             {valor}
           </Text>
         </View>
