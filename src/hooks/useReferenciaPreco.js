@@ -1,14 +1,21 @@
 import { useMemo } from 'react';
 
 import useColecao from './useColecao';
-import { encontrarProduto } from '../utils/referenciaPreco';
+import { encontrarProduto, tetoDaMedia } from '../utils/referenciaPreco';
 import { dadosGraficoPreco, itemDe, mediasPorPeriodo, pesquisaDe, resumoItem } from '../utils/precos';
 
-const SEM_PRODUTO = { produto: null, resumo: null, dadosGrafico: [], carregando: false, erro: null };
+const SEM_PRODUTO = {
+  produto: null,
+  resumo: null,
+  tetoCentavos: null,
+  dadosGrafico: [],
+  carregando: false,
+  erro: null,
+};
 
-// Referência da pesquisa de preços para um texto (título do anúncio): o produto que casa, o
-// resumo (média = teto) e os dados do gráfico. Mesma consulta do DetalhePreco, filtrando só por
-// `pesquisa` para o listener não reassinar quando só o item muda; o item é filtrado no app.
+// Referência da pesquisa de preços para um texto (título do anúncio): o produto que casa (e se ele
+// é da categoria pedida), o resumo, o teto (média + margem) e os dados do gráfico. Mesma consulta do
+// DetalhePreco, filtrando só por `pesquisa` para o listener não reassinar quando só o item muda.
 export default function useReferenciaPreco(texto, categoria = null) {
   const achado = useMemo(() => encontrarProduto(texto, categoria), [texto, categoria]);
   const pesquisa = achado ? pesquisaDe(achado.pesquisa) : null;
@@ -22,6 +29,7 @@ export default function useReferenciaPreco(texto, categoria = null) {
   return useMemo(() => {
     if (!achado || !pesquisa || !item) return SEM_PRODUTO;
     const registros = itens.filter((r) => r.item === achado.item);
+    const resumo = resumoItem(registros, pesquisa.periodo);
     return {
       produto: {
         pesquisa: achado.pesquisa,
@@ -30,11 +38,13 @@ export default function useReferenciaPreco(texto, categoria = null) {
         unidade: item.unidade,
         rotuloPesquisa: pesquisa.rotulo,
         periodo: pesquisa.periodo,
+        mesmaCategoria: achado.pesquisa === categoria,
       },
-      resumo: resumoItem(registros, pesquisa.periodo),
+      resumo,
+      tetoCentavos: tetoDaMedia(resumo.mediaCentavos),
       dadosGrafico: dadosGraficoPreco(mediasPorPeriodo(registros, pesquisa.periodo)),
       carregando,
       erro,
     };
-  }, [achado, pesquisa, item, itens, carregando, erro]);
+  }, [achado, categoria, pesquisa, item, itens, carregando, erro]);
 }

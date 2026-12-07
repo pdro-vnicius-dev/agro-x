@@ -6,18 +6,28 @@ import CartaoVidro from '../../components/CartaoVidro';
 import Eyebrow from '../../components/Eyebrow';
 import GraficoBarras from '../../components/GraficoBarras';
 import { cores, espaco, fonte, tamanho, tipografia } from '../../theme';
+import { formatarMoeda } from '../../utils/moeda';
 import { textoVariacao } from '../../utils/precos';
-import { situacaoTeto, textoSituacao, textoTeto } from '../../utils/referenciaPreco';
+import {
+  MARGEM_TETO_PERCENTUAL,
+  situacaoTeto,
+  textoSituacao,
+  textoTeto,
+} from '../../utils/referenciaPreco';
 
 // Teto e gráfico da pesquisa de preços para o anúncio. Some quando o título não casa com produto.
 export default function CartaoReferencia({ referencia, precoAnuncio, aoAbrir }) {
-  const { produto, resumo, dadosGrafico, carregando, erro } = referencia;
+  const { produto, resumo, tetoCentavos, dadosGrafico, carregando, erro } = referencia;
   if (!produto) return null;
 
-  const semMedia = !resumo || resumo.mediaCentavos === null;
-  const situacao = semMedia
+  const semTeto = tetoCentavos === null;
+  const situacao = semTeto
     ? null
-    : situacaoTeto(precoAnuncio, { tetoCentavos: resumo.mediaCentavos, unidadeItem: produto.unidade });
+    : situacaoTeto(precoAnuncio, {
+        tetoCentavos,
+        unidadeItem: produto.unidade,
+        mesmaCategoria: produto.mesmaCategoria,
+      });
   const selo = situacao ? textoSituacao(situacao) : null;
 
   return (
@@ -29,13 +39,21 @@ export default function CartaoReferencia({ referencia, precoAnuncio, aoAbrir }) 
         <Text style={tipografia.apoio}>Carregando…</Text>
       ) : erro ? (
         <Text style={tipografia.apoio}>{erro}</Text>
-      ) : semMedia ? (
+      ) : semTeto ? (
         <Text style={tipografia.apoio}>Sem preço na pesquisa ainda</Text>
       ) : (
         <View style={styles.conteudo}>
-          <Text style={styles.teto}>{`Teto: ${textoTeto(resumo.mediaCentavos, produto.unidade)}`}</Text>
+          <Text style={styles.teto}>{`Teto: ${textoTeto(tetoCentavos, produto.unidade)}`}</Text>
+          <Text style={tipografia.apoio}>
+            {`Média da pesquisa ${formatarMoeda(resumo.mediaCentavos)} + ${MARGEM_TETO_PERCENTUAL}%`}
+          </Text>
           {selo ? (
             <BadgeStatus texto={selo} cor={situacao.tipo === 'acima' ? cores.vermelho : cores.verde} />
+          ) : null}
+          {situacao.tipo === 'outra-categoria' ? (
+            <Text style={tipografia.apoio}>
+              {`Achado na pesquisa de ${produto.rotuloPesquisa}: confira se é o mesmo produto.`}
+            </Text>
           ) : null}
           {situacao.tipo === 'unidade-diferente' ? (
             <Text style={tipografia.apoio}>O anúncio usa outra unidade.</Text>

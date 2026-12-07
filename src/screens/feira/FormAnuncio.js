@@ -113,7 +113,7 @@ function PortaWhatsapp({ navigation }) {
 function FormularioAnuncio({ anuncio, navigation }) {
   const { user, perfil } = useAuth();
   const { valores, erros, setErros, mudar } = useFormulario(valoresIniciaisAnuncio(anuncio));
-  const { produto, resumo, carregando, erro } = useReferenciaPreco(valores.titulo, valores.categoria);
+  const { produto, tetoCentavos, carregando, erro } = useReferenciaPreco(valores.titulo, valores.categoria);
   // Toque duplo em Salvar durante a volta da tela não pode criar dois anúncios.
   const enviado = useRef(false);
 
@@ -135,13 +135,13 @@ function FormularioAnuncio({ anuncio, navigation }) {
   function linhaTeto() {
     // Dica só: some enquanto carrega ou se falhar (o cartão do detalhe é que mostra o erro).
     if (!produto || carregando || erro) return null;
-    if (resumo?.mediaCentavos == null) {
+    if (tetoCentavos === null) {
       return <Text style={[styles.teto, styles.tetoNeutro]}>Sem preço na pesquisa para {produto.rotulo} ainda.</Text>;
     }
-    const teto = textoTeto(resumo.mediaCentavos, produto.unidade);
+    const teto = textoTeto(tetoCentavos, produto.unidade);
     const { tipo } = situacaoTeto(
       { precoCentavos: precoParaCentavos(valores.preco) ?? 0, unidade: valores.unidade },
-      { tetoCentavos: resumo.mediaCentavos, unidadeItem: produto.unidade },
+      { tetoCentavos, unidadeItem: produto.unidade, mesmaCategoria: produto.mesmaCategoria },
     );
     if (tipo === 'acima') {
       return (
@@ -154,6 +154,7 @@ function FormularioAnuncio({ anuncio, navigation }) {
       <Text style={[styles.teto, { color: cores.textoSecundario }]}>
         Teto da pesquisa ({produto.rotulo}): {teto}
         {tipo === 'unidade-diferente' ? ' · O anúncio usa outra unidade.' : ''}
+        {tipo === 'outra-categoria' ? ` · Achado em ${produto.rotuloPesquisa}: confira se é o mesmo produto.` : ''}
       </Text>
     );
   }
