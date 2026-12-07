@@ -20,12 +20,12 @@ function contem(palavrasTexto, frase) {
   return false;
 }
 
-// Melhor item de uma pesquisa: a frase mais longa vence; empate fica com o primeiro do catálogo.
+// Melhor item de uma pesquisa (rótulo e frases do item valem como frases): a mais longa vence; empate fica com o primeiro do catálogo.
 function melhorItem(pesquisa, palavrasTexto) {
   let melhor = null;
   let pontos = 0;
   for (const item of pesquisa.itens) {
-    for (const texto of item.palavras ?? [item.rotulo]) {
+    for (const texto of [item.rotulo, ...(item.palavras ?? [])]) {
       const frase = palavrasDoTexto(texto);
       const p = frase.join(' ').length;
       if (p > pontos && contem(palavrasTexto, frase)) {

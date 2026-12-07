@@ -29,6 +29,10 @@ describe('encontrarProduto', () => {
     expect(encontrarProduto('Mangas tommy', 'frutas')).toEqual(achou('frutas', 'manga'));
     expect(encontrarProduto('Farinha de mandioca', 'outros')).toEqual(achou('outros', 'farinha-de-mandioca'));
   });
+  test('o rótulo do catálogo conta como frase além das palavras', () => {
+    expect(encontrarProduto('Goma de mandioca')).toEqual(achou('outros', 'goma'));
+    expect(encontrarProduto('Goma de mandioca', 'outros')).toEqual(achou('outros', 'goma'));
+  });
   test('cai para todas as pesquisas quando nada casa na categoria', () => {
     expect(encontrarProduto('Queijo de coalho', 'outros')).toEqual(achou('laticinios', 'queijo-coalho'));
     expect(encontrarProduto('nelore')).toEqual(achou('animais', 'gado-nelore'));
