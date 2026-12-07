@@ -71,9 +71,20 @@ function unidadeCanonica(unidade) {
   return EQUIVALENCIAS[texto] ?? texto;
 }
 
-// Situação do anúncio frente ao teto (média do período mais recente da pesquisa).
-export function situacaoTeto({ precoCentavos, unidade }, { tetoCentavos, unidadeItem }) {
+// Margem sobre a média da pesquisa: sem ela, metade de quem vende a preço justo ficaria acima do teto.
+export const MARGEM_TETO_PERCENTUAL = 10;
+
+// Teto = média do período mais recente + margem, arredondado ao centavo (conta inteira, sem 1.1).
+export function tetoDaMedia(mediaCentavos) {
+  if (mediaCentavos === null || mediaCentavos === undefined) return null;
+  return Math.round((mediaCentavos * (100 + MARGEM_TETO_PERCENTUAL)) / 100);
+}
+
+// Situação do anúncio frente ao teto. Produto achado fora da categoria do anúncio não ganha selo:
+// o casamento é menos certo, e um selo vermelho errado acusa em público um vendedor honesto.
+export function situacaoTeto({ precoCentavos, unidade }, { tetoCentavos, unidadeItem, mesmaCategoria = true }) {
   if (!tetoCentavos) return { tipo: 'sem-teto' };
+  if (!mesmaCategoria) return { tipo: 'outra-categoria' };
   if (!precoCentavos) return { tipo: 'a-combinar' };
   if (unidade && unidadeCanonica(unidade) !== unidadeCanonica(unidadeItem)) {
     return { tipo: 'unidade-diferente' };
