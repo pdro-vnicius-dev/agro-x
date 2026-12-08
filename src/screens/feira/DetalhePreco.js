@@ -24,10 +24,15 @@ import {
   textoVariacao,
 } from '../../utils/precos';
 
+// unidade, local, nomePesquisador e criadoEm vêm do autor do registro e as regras não checam o
+// tipo: um mapa como { toString: 1 } ou { toMillis: true } derrubaria a tela para todos.
+// Só texto entra na tela; o resto vira null (e a unidade volta a ser a do catálogo).
+const texto = (valor) => (typeof valor === 'string' ? valor : null);
+
 // Mais novo primeiro: por data e, na mesma data, o criado por último (pendente = ainda sem
 // horário do servidor, o mais recente de todos).
 function maisNovosPrimeiro(registros) {
-  const criado = (r) => r.criadoEm?.toMillis?.() ?? Infinity;
+  const criado = (r) => (typeof r.criadoEm?.toMillis === 'function' ? r.criadoEm.toMillis() : Infinity);
   return ordenarPorData(registros, 'data', true).sort(
     (a, b) => (a.data === b.data ? criado(b) - criado(a) : 0),
   );
@@ -106,8 +111,8 @@ export default function DetalhePreco({ navigation, route }) {
               {recentes.map((r) => (
                 <CartaoItem
                   key={r.id}
-                  titulo={`${formatarMoeda(r.precoCentavos)} / ${r.unidade} · ${formatarData(r.data)}`}
-                  subtitulo={[r.local, r.nomePesquisador ? `por ${r.nomePesquisador}` : null]
+                  titulo={`${formatarMoeda(r.precoCentavos)} / ${texto(r.unidade) ?? item.unidade} · ${formatarData(r.data)}`}
+                  subtitulo={[texto(r.local), texto(r.nomePesquisador) ? `por ${r.nomePesquisador}` : null]
                     .filter(Boolean)
                     .join(' · ')}
                   pendente={r.pendente}
