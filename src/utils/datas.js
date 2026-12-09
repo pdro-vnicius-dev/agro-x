@@ -39,6 +39,15 @@ export function formatarData(iso) {
   return `${d}/${m}/${a}`;
 }
 
+// Lê "D/M/AAAA" ou "DD/MM/AAAA" e devolve 'AAAA-MM-DD'; null se não for uma data real.
+export function lerDataDigitada(texto) {
+  const partes = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(texto ?? '').trim());
+  if (!partes) return null;
+  const iso = `${partes[3]}-${dois(partes[2])}-${dois(partes[1])}`;
+  // Datas impossíveis (31/02) "rolam" para o mês seguinte e não voltam iguais.
+  return paraISO(deISO(iso)) === iso ? iso : null;
+}
+
 export function mesISO(iso) {
   return iso.slice(0, 7);
 }
