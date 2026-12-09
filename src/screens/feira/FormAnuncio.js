@@ -12,15 +12,18 @@ import Vazio from '../../components/Vazio';
 import { CATEGORIAS_ANUNCIO } from '../../constantes';
 import { useAuth } from '../../contexts/AuthContext';
 import useFormulario from '../../hooks/useFormulario';
+import useReferenciaPreco from '../../hooks/useReferenciaPreco';
 import { buscarDoc, salvar } from '../../services/firestore';
 import { cores, espaco, fonte, tamanho } from '../../theme';
 import {
   estadoGateWhatsapp,
   montarAnuncio,
+  precoParaCentavos,
   validarAnuncio,
   valoresIniciaisAnuncio,
 } from '../../utils/anuncios';
 import { mensagemErro } from '../../utils/errosFirebase';
+import { situacaoTeto, textoTeto } from '../../utils/referenciaPreco';
 import { temErros } from '../../utils/validacao';
 
 // Cadastro (sem id) e edição (com id) de anúncio. O título da pilha vem do AppTabs.
@@ -110,6 +113,7 @@ function PortaWhatsapp({ navigation }) {
 function FormularioAnuncio({ anuncio, navigation }) {
   const { user, perfil } = useAuth();
   const { valores, erros, setErros, mudar } = useFormulario(valoresIniciaisAnuncio(anuncio));
+  const { produto, tetoCentavos, carregando, erro } = useReferenciaPreco(valores.titulo, valores.categoria);
   // Toque duplo em Salvar durante a volta da tela não pode criar dois anúncios.
   const enviado = useRef(false);
 
@@ -125,6 +129,34 @@ function FormularioAnuncio({ anuncio, navigation }) {
     const { promessa } = salvar('anuncios', dados, user.uid, anuncio?.id);
     promessa.catch((e) => Alert.alert('Não foi possível salvar o anúncio', mensagemErro(e)));
     navigation.goBack();
+  }
+
+  // Linha informativa: nunca bloqueia o salvar; preço inválido conta como 0 (nunca vermelho).
+  function linhaTeto() {
+    // Dica só: some enquanto carrega ou se falhar (o cartão do detalhe é que mostra o erro).
+    if (!produto || carregando || erro) return null;
+    if (tetoCentavos === null) {
+      return <Text style={[styles.teto, styles.tetoNeutro]}>Sem preço na pesquisa para {produto.rotulo} ainda.</Text>;
+    }
+    const teto = textoTeto(tetoCentavos, produto.unidade);
+    const { tipo } = situacaoTeto(
+      { precoCentavos: precoParaCentavos(valores.preco) ?? 0, unidade: valores.unidade },
+      { tetoCentavos, unidadeItem: produto.unidade, mesmaCategoria: produto.mesmaCategoria },
+    );
+    if (tipo === 'acima') {
+      return (
+        <Text style={[styles.teto, { color: cores.vermelho }]}>
+          Acima do teto da pesquisa ({produto.rotulo}): {teto}
+        </Text>
+      );
+    }
+    return (
+      <Text style={[styles.teto, { color: cores.textoSecundario }]}>
+        Teto da pesquisa ({produto.rotulo}): {teto}
+        {tipo === 'unidade-diferente' ? ' · O anúncio usa outra unidade.' : ''}
+        {tipo === 'outra-categoria' ? ` · Achado em ${produto.rotuloPesquisa}: confira se é o mesmo produto.` : ''}
+      </Text>
+    );
   }
 
   return (
@@ -153,6 +185,7 @@ function FormularioAnuncio({ anuncio, navigation }) {
           placeholder="Ex.: 12,50"
           keyboardType="decimal-pad"
         />
+        {linhaTeto()}
         <Campo
           rotulo="Unidade (opcional)"
           valor={valores.unidade}
@@ -196,6 +229,13 @@ const styles = StyleSheet.create({
     fontFamily: fonte.medio,
     fontSize: tamanho.normal,
     color: cores.texto,
+  },
+  teto: {
+    fontFamily: fonte.medio,
+    fontSize: tamanho.pequeno,
+  },
+  tetoNeutro: {
+    color: cores.textoTerciario,
   },
   botao: {
     marginTop: espaco.md,
