@@ -129,7 +129,8 @@ export function AuthProvider({ children }) {
         novo = credencial.user;
         // garantirPerfil filtra os campos e normaliza o WhatsApp (só dígitos, 55+DDD).
         perfilCriado = await garantirPerfil(novo, dados);
-        setPerfil(perfilCriado);
+        // Só publica se a conta ainda é a mesma (logout + outro login durante a escrita lenta).
+        if (auth.currentUser?.uid === novo.uid) setPerfil(perfilCriado);
         return perfilCriado;
       } catch (e) {
         if (novo) {

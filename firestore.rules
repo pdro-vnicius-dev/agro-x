@@ -6,6 +6,23 @@ service cloud.firestore {
     function criaComoDono() { return logado() && request.resource.data.uid == request.auth.uid; }
     function mantemDono() { return dono() && request.resource.data.uid == resource.data.uid; }
     function novo() { return request.resource.data; }
+    function precoValido() {
+      return novo().precoCentavos is int && novo().precoCentavos > 0
+        && novo().pesquisa in ['animais','hortalicas','frutas','graos','laticinios','outros']
+        && novo().item is string
+        && novo().data is string && novo().data.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+    // Anuncios aparecem para todo mundo na Feira: os campos que o app mostra tem de ser texto
+    // (opcionais: texto, nulo ou ausente). Um mapa ali derrubava a lista de todos os usuarios.
+    function textoOpcional(campo) {
+      return novo().get(campo, null) == null || novo().get(campo, null) is string;
+    }
+    function anuncioValido() {
+      return novo().precoCentavos is int && novo().precoCentavos >= 0
+        && novo().titulo is string
+        && textoOpcional('categoria') && textoOpcional('unidade') && textoOpcional('descricao')
+        && textoOpcional('municipio') && textoOpcional('nomeVendedor') && textoOpcional('whatsapp');
+    }
 
     // get/delete aceitam documento inexistente (resource == null): um listener de documento
     // unico nao pode levar permission-denied quando o animal foi criado offline e o servidor
@@ -19,7 +36,7 @@ service cloud.firestore {
       allow get, delete: if logado() && (resource == null || dono());
       allow list: if dono();
       allow create: if criaComoDono() && novo().brinco is string && novo().status in ['ativo','vendido','morto'];
-      allow update: if mantemDono() && novo().status in ['ativo','vendido','morto'];
+      allow update: if mantemDono() && novo().brinco is string && novo().status in ['ativo','vendido','morto'];
     }
     match /fotosAnimais/{id} {
       allow get, delete: if logado() && (resource == null || dono());
@@ -59,8 +76,17 @@ service cloud.firestore {
     }
     match /anuncios/{id} {
       allow read: if logado();
-      allow create: if criaComoDono() && novo().precoCentavos is int && novo().precoCentavos >= 0;
-      allow update: if mantemDono() && novo().precoCentavos is int && novo().precoCentavos >= 0;
+      // criadoEm ordena a vitrine: so a hora do servidor (serverTimestamp) e nunca muda depois.
+      allow create: if criaComoDono() && anuncioValido() && novo().criadoEm == request.time;
+      allow update: if mantemDono() && anuncioValido()
+        && novo().get('criadoEm', null) == resource.data.get('criadoEm', null);
+      allow delete: if logado() && (resource == null || dono());
+    }
+    match /precos/{id} {
+      allow read: if logado();
+      allow create: if criaComoDono() && precoValido();
+      allow update: if mantemDono() && precoValido()
+        && novo().pesquisa == resource.data.pesquisa && novo().item == resource.data.item;
       allow delete: if logado() && (resource == null || dono());
     }
   }
