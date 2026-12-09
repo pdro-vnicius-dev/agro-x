@@ -42,6 +42,3 @@ yarn-error.*
 
 # local env files
 .env
-
-# SDD workspace
-.superpowers/
