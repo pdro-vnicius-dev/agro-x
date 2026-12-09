@@ -10,17 +10,20 @@ import Vazio from '../../components/Vazio';
 import { CATEGORIAS_ANUNCIO } from '../../constantes';
 import { useAuth } from '../../contexts/AuthContext';
 import { useDocumento } from '../../hooks/useColecao';
+import useReferenciaPreco from '../../hooks/useReferenciaPreco';
 import { excluir } from '../../services/firestore';
 import { cores, espaco, fonte, tamanho, tipografia } from '../../theme';
 import { rotuloDe } from '../../utils/animais';
 import { mensagemWhatsapp, rotuloPreco } from '../../utils/anuncios';
 import { mensagemErro } from '../../utils/errosFirebase';
 import { linkWhatsapp } from '../../utils/whatsapp';
+import CartaoReferencia from './CartaoReferencia';
 
 export default function DetalheAnuncio({ navigation, route }) {
   const { id } = route.params;
   const { user } = useAuth();
   const { dado: anuncio, carregando, erro } = useDocumento('anuncios', id);
+  const referencia = useReferenciaPreco(anuncio?.titulo ?? '', anuncio?.categoria ?? null);
 
   if (carregando) {
     return (
@@ -87,6 +90,17 @@ export default function DetalheAnuncio({ navigation, route }) {
         </View>
         {anuncio.descricao ? <Text style={styles.descricao}>{anuncio.descricao}</Text> : null}
       </CartaoVidro>
+
+      <CartaoReferencia
+        referencia={referencia}
+        precoAnuncio={{ precoCentavos: anuncio.precoCentavos, unidade: anuncio.unidade }}
+        aoAbrir={() =>
+          navigation.navigate('DetalhePreco', {
+            pesquisa: referencia.produto.pesquisa,
+            item: referencia.produto.item,
+          })
+        }
+      />
 
       {meu ? (
         <View style={styles.acoes}>
